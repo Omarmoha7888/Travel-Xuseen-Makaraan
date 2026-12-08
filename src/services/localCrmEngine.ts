@@ -760,7 +760,9 @@ class LocalCRMEngine {
         created_by: active.username,
         created_by_user_id: active.id,
         assigned_staff: body.assigned_staff || active.username,
-        assigned_staff_id: active.id,
+        assigned_staff_id: body.assigned_staff
+          ? (this.db.users.find((u) => u.username.toLowerCase() === String(body.assigned_staff).toLowerCase() && u.role === 'employee' && u.status === 'active')?.id || null)
+          : active.id,
         total_price: selling,
         amount_paid: paid,
         outstanding_debt: debt,
