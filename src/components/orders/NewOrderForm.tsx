@@ -57,10 +57,26 @@ export const NewOrderForm: React.FC<NewOrderFormProps> = ({ onBack, onOrderCreat
   const [staffMembers, setStaffMembers] = useState<StaffUser[]>([]);
 
   useEffect(() => {
-    if (user?.role !== 'super_admin') return;
-    api.getEmployees()
-      .then((employees) => setStaffMembers(employees.filter((employee: StaffUser) => employee.role === 'employee' && employee.status === 'active')))
-      .catch((err) => showToast(err.message || 'Shaqaalaha lama soo gelin karin.', 'error'));
+    let cancelled = false;
+    if (user?.role !== 'super_admin') {
+      setStaffMembers([]);
+      return;
+    }
+    api.getAssignableStaff()
+      .then((employees) => {
+        if (!cancelled) {
+          setStaffMembers(Array.isArray(employees)
+            ? employees.filter((employee: StaffUser) => employee.role === 'employee' && employee.status === 'active')
+            : []);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setStaffMembers([]);
+          showToast(err.message || 'Shaqaalaha diiwaangashan lama soo gelin karin.', 'error');
+        }
+      });
+    return () => { cancelled = true; };
   }, [user?.role]);
 
   // Service Specific fields
