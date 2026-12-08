@@ -329,6 +329,8 @@ export const api = {
     clearApiCache(`order_${id}`);
     clearApiCache('reports');
     clearApiCache('ar');
+    clearApiCache('transactions');
+    clearApiCache('dashboard_metrics');
     return request<Order>(`/orders/${id}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ status, reason }),
