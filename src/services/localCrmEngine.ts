@@ -1365,6 +1365,13 @@ class LocalCRMEngine {
       return { success: true, closure, balance: 0 } as unknown as T;
     }
 
+    // Active registered staff for order assignment
+    if (cleanEndpoint === '/assignable-staff' && method === 'GET') {
+      return this.db.users
+        .filter((u) => u.role === 'employee' && u.status === 'active')
+        .map(({ password_plain, ...u }) => u) as unknown as T;
+    }
+
     // 16. Employees (List, Create, Update, Delete)
     if (cleanEndpoint === '/employees' && method === 'GET') {
       return this.db.users.map(({ password_plain, ...u }) => u) as unknown as T;
