@@ -741,6 +741,14 @@ class LocalCRMEngine {
       cust.total_debt = (cust.total_debt || 0) + debt;
       cust.last_order_date = new Date().toISOString().split('T')[0];
 
+      if (body.assigned_staff) {
+        const assignedUser = this.db.users.find((u) =>
+          u.username.toLowerCase() === String(body.assigned_staff).toLowerCase() &&
+          u.role === 'employee' && u.status === 'active'
+        );
+        if (!assignedUser) throw new Error('Assign Staff: dooro shaqaale diiwaangashan oo active ah.');
+      }
+
       const newOrder: Order = {
         id: `ord-${Date.now()}`,
         order_number: orderNumber,
@@ -936,6 +944,71 @@ class LocalCRMEngine {
       const id = statusMatch[1];
       const ord = this.db.orders.find((o) => o.id === id || o.order_number === id);
       if (!ord) throw new Error('Order not found');
+      const activeUser = this.getActiveUser();
+      const previousDebt = Number(ord.outstanding_debt || 0);
+      const debtSettledByStatus = previousDebt > 0 &&
+        (ord.status === 'Debt' || ord.payment_type === 'Debt') &&
+        (body.status === 'Completed' || body.status === 'Confirmed');
+
+      if (debtSettledByStatus) {
+        const now = new Date().toISOString();
+        const payment: Payment = {
+          id: `pay-${Date.now()}`,
+          order_id: ord.id,
+          amount: previousDebt,
+          currency: ord.currency || 'USD',
+          payment_method: 'Cash',
+          payment_note: `Debt settled automatically when @${activeUser.username} changed status to ${body.status}`,
+          received_by: activeUser.username,
+          payment_date: now.split('T')[0],
+          created_at: now,
+        };
+        this.db.payments.push(payment);
+        ord.amount_paid = Number(ord.amount_paid || 0) + previousDebt;
+        ord.outstanding_debt = 0;
+        ord.payment_type = 'Paid';
+
+        this.db.transactions.unshift({
+          id: `tx-${Date.now()}`,
+          order_id: ord.order_number,
+          customer_name: ord.customer?.full_name || 'Customer',
+          payment_id: payment.id,
+          transaction_type: 'Debt Fully Paid',
+          previous_balance: previousDebt,
+          payment_amount: previousDebt,
+          new_balance: 0,
+          total_paid_before: ord.amount_paid - previousDebt,
+          total_paid_after: ord.amount_paid,
+          currency: ord.currency || 'USD',
+          changed_by: activeUser.username,
+          created_at: now,
+          notes: `Remaining debt collected into @${activeUser.username}'s Cash Counter after status changed to ${body.status}`,
+        });
+
+        if (!ord.modifications_history) ord.modifications_history = [];
+        ord.modifications_history.push({
+          id: `mod-${Date.now()}-debt-settled`,
+          order_id: ord.id,
+          action_type: 'payment_received',
+          staff_username: activeUser.username,
+          timestamp: now,
+          description: `Deyntii hartay ${previousDebt} waxaa lagu daray Cash Counter-ka @${activeUser.username} markii status-ka loo beddelay ${body.status}`,
+          previous_debt: previousDebt,
+          amount_changed: -previousDebt,
+          debt_balance_after: 0,
+          total_price_after: ord.total_price,
+          total_paid_after: ord.amount_paid,
+          reason: 'Automatic debt settlement on status change',
+        });
+
+        const customer = this.db.customers.find((c) => c.id === ord.customer_id);
+        if (customer) {
+          customer.total_debt = this.db.orders
+            .filter((o) => o.customer_id === ord.customer_id)
+            .reduce((sum, o) => sum + (o.outstanding_debt || 0), 0);
+        }
+      }
+
       ord.status = body.status;
       ord.updated_at = new Date().toISOString();
       this.saveDB();
@@ -948,6 +1021,16 @@ class LocalCRMEngine {
       const id = assignMatch[1];
       const ord = this.db.orders.find((o) => o.id === id || o.order_number === id);
       if (!ord) throw new Error('Order not found');
+      if (body.staff_username) {
+        const staff = this.db.users.find((u) =>
+          u.username.toLowerCase() === String(body.staff_username).toLowerCase() &&
+          u.role === 'employee' && u.status === 'active'
+        );
+        if (!staff) throw new Error('Assign Staff: shaqaalahan ma diiwaangashana ama account-kiisu ma active aha.');
+        ord.assigned_staff_id = staff.id;
+      } else {
+        ord.assigned_staff_id = null;
+      }
       ord.assigned_staff = body.staff_username;
       ord.updated_at = new Date().toISOString();
       this.saveDB();
