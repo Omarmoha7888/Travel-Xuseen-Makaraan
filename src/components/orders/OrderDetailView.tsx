@@ -32,7 +32,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../services/api';
-import { Order, OrderStatus, Payment, DocumentFile, User } from '../../types';
+import { Order, OrderStatus, Payment, DocumentFile, User as StaffUser } from '../../types';
 import { BalcadLogo } from '../BalcadLogo';
 
 interface OrderDetailViewProps {
@@ -64,7 +64,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [newStaff, setNewStaff] = useState('');
   const [assignReason, setAssignReason] = useState('');
-  const [staffMembers, setStaffMembers] = useState<User[]>([]);
+  const [staffMembers, setStaffMembers] = useState<StaffUser[]>([]);
 
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
@@ -84,7 +84,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({
   useEffect(() => {
     if (user?.role !== 'super_admin') return;
     api.getEmployees()
-      .then((employees) => setStaffMembers(employees.filter((employee: User) => employee.role === 'employee' && employee.status === 'active')))
+      .then((employees) => setStaffMembers(employees.filter((employee: StaffUser) => employee.role === 'employee' && employee.status === 'active')))
       .catch((err) => showToast(err.message || 'Shaqaalaha lama soo gelin karin.', 'error'));
   }, [user?.role]);
 
