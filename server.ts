@@ -760,6 +760,14 @@ app.post('/api/auth/change-password', authenticateUser, (req: Request, res: Resp
 // -------------------------------------------------------------
 // 2. EMPLOYEE MANAGEMENT (SUPER ADMIN & FINANCE STAFF VIEW)
 // -------------------------------------------------------------
+app.get('/api/assignable-staff', authenticateUser, requireSuperAdmin, (req: Request, res: Response) => {
+  const staff = dbManager.getStaffList().filter((employee) =>
+    employee.role === 'employee' && employee.status === 'active'
+  );
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.json(staff);
+});
+
 app.get('/api/employees', authenticateUser, (req: Request, res: Response) => {
   const user = (req as any).user as User;
   const isSuperAdmin = user.role === 'super_admin';
