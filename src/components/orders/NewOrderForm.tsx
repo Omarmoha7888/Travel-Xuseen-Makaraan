@@ -23,7 +23,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../services/api';
-import { ServiceType, PaymentType, User } from '../../types';
+import { ServiceType, PaymentType, User as StaffUser } from '../../types';
 
 interface NewOrderFormProps {
   onBack: () => void;
@@ -54,12 +54,12 @@ export const NewOrderForm: React.FC<NewOrderFormProps> = ({ onBack, onOrderCreat
   const [paymentNote, setPaymentNote] = useState('');
   const [notes, setNotes] = useState('');
   const [assignedStaff, setAssignedStaff] = useState('');
-  const [staffMembers, setStaffMembers] = useState<User[]>([]);
+  const [staffMembers, setStaffMembers] = useState<StaffUser[]>([]);
 
   useEffect(() => {
     if (user?.role !== 'super_admin') return;
     api.getEmployees()
-      .then((employees) => setStaffMembers(employees.filter((employee: User) => employee.role === 'employee' && employee.status === 'active')))
+      .then((employees) => setStaffMembers(employees.filter((employee: StaffUser) => employee.role === 'employee' && employee.status === 'active')))
       .catch((err) => showToast(err.message || 'Shaqaalaha lama soo gelin karin.', 'error'));
   }, [user?.role]);
 
