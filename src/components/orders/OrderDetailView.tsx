@@ -32,7 +32,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../services/api';
-import { Order, OrderStatus, Payment, DocumentFile } from '../../types';
+import { Order, OrderStatus, Payment, DocumentFile, User } from '../../types';
 import { BalcadLogo } from '../BalcadLogo';
 
 interface OrderDetailViewProps {
@@ -64,6 +64,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [newStaff, setNewStaff] = useState('');
   const [assignReason, setAssignReason] = useState('');
+  const [staffMembers, setStaffMembers] = useState<User[]>([]);
 
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
@@ -79,6 +80,13 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({
   useEffect(() => {
     loadOrderDetails();
   }, [orderId]);
+
+  useEffect(() => {
+    if (user?.role !== 'super_admin') return;
+    api.getEmployees()
+      .then((employees) => setStaffMembers(employees.filter((employee: User) => employee.role === 'employee' && employee.status === 'active')))
+      .catch((err) => showToast(err.message || 'Shaqaalaha lama soo gelin karin.', 'error'));
+  }, [user?.role]);
 
   const loadOrderDetails = async () => {
     setLoading(true);
@@ -970,10 +978,11 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({
                   className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-500"
                 >
                   <option value="">-- Remove Assignment --</option>
-                  <option value="mohamed">Mohamed (Ticketing & Flights)</option>
-                  <option value="sarah">Sarah (Visa Operations)</option>
-                  <option value="ali">Ali (Support & Transfers)</option>
-                  <option value="admin">Super Admin (Self)</option>
+                  {staffMembers.map((staff) => (
+                    <option key={staff.id} value={staff.username}>
+                      @{staff.username} — {staff.profile.full_name} ({staff.profile.department})
+                    </option>
+                  ))}
                 </select>
               </div>
 
