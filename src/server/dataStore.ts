@@ -1630,6 +1630,14 @@ class DatabaseManager {
     const customerId = customer.id;
 
     // Automatic debt rule: If payment type is Debt, automatically set status to Debt
+    if (data.assigned_staff) {
+      const assignedUser = this.db.users.find((u) =>
+        u.username.toLowerCase() === String(data.assigned_staff).toLowerCase() &&
+        u.role === 'employee' && u.status === 'active'
+      );
+      if (!assignedUser) throw new Error('Assign Staff: dooro shaqaale diiwaangashan oo active ah.');
+    }
+
     const initialStatus = isDebt ? 'Debt' : (data.status || 'New');
     const passportImg = data.passport_image || data.passport_photo || '';
     if (passportImg && customer) {
@@ -1646,7 +1654,9 @@ class DatabaseManager {
       created_by: user.username,
       created_by_user_id: user.id,
       assigned_staff: data.assigned_staff || (user.role === 'employee' ? user.username : null),
-      assigned_staff_id: null,
+      assigned_staff_id: data.assigned_staff
+        ? (this.db.users.find((u) => u.username.toLowerCase() === String(data.assigned_staff).toLowerCase() && u.role === 'employee' && u.status === 'active')?.id || null)
+        : (user.role === 'employee' ? user.id : null),
       total_price: totalPrice,
       amount_paid: initialPaid,
       outstanding_debt: outstanding,
@@ -1799,6 +1809,68 @@ class DatabaseManager {
     if (!order) throw new Error('Order not found.');
 
     const oldStatus = order.status;
+    const previousDebt = Number(order.outstanding_debt || 0);
+    const debtSettledByStatus = previousDebt > 0 &&
+      (oldStatus === 'Debt' || order.payment_type === 'Debt') &&
+      (newStatus === 'Completed' || newStatus === 'Confirmed');
+
+    if (debtSettledByStatus) {
+      const now = new Date().toISOString();
+      const paymentId = `PAY-${1000 + this.db.payments.length + 1}`;
+      const customer = this.db.customers.find((c) => c.id === order.customer_id);
+      this.db.payments.push({
+        id: paymentId,
+        order_id: order.id,
+        amount: previousDebt,
+        currency: order.currency,
+        payment_method: 'Cash',
+        payment_note: `Debt settled automatically when @${user.username} changed status to ${newStatus}`,
+        received_by: user.username,
+        payment_date: now.split('T')[0],
+        created_at: now,
+      });
+
+      order.amount_paid = Number(order.amount_paid || 0) + previousDebt;
+      order.outstanding_debt = 0;
+      order.payment_type = 'Paid';
+
+      const trxId = `TRX-${1000 + this.db.transactions.length + 1}`;
+      this.db.transactions.unshift({
+        id: trxId,
+        order_id: order.order_number,
+        customer_name: customer?.full_name || order.customer?.full_name || 'Customer',
+        payment_id: paymentId,
+        transaction_type: 'Debt Fully Paid',
+        previous_balance: previousDebt,
+        payment_amount: previousDebt,
+        new_balance: 0,
+        total_paid_before: order.amount_paid - previousDebt,
+        total_paid_after: order.amount_paid,
+        currency: order.currency,
+        changed_by: user.username,
+        created_at: now,
+        notes: `Remaining debt collected into @${user.username}'s Cash Counter after status changed to ${newStatus}`,
+      });
+
+      if (!order.modifications_history) order.modifications_history = [];
+      order.modifications_history.push({
+        id: `mod-${Date.now()}-debt-settled`,
+        order_id: order.id,
+        action_type: 'payment_received',
+        staff_username: user.username,
+        timestamp: now,
+        description: `Deyntii hartay $ ${previousDebt} waxaa lagu daray Cash Counter-ka @${user.username} markii status-ka loo beddelay ${newStatus}`,
+        previous_debt: previousDebt,
+        amount_changed: -previousDebt,
+        debt_balance_after: 0,
+        total_price_after: order.total_price,
+        total_paid_after: order.amount_paid,
+        reason: 'Automatic debt settlement on status change',
+      });
+
+      this.recalculateCustomer(order.customer_id);
+    }
+
     order.status = newStatus;
     order.updated_at = new Date().toISOString();
 
@@ -1856,6 +1928,17 @@ class DatabaseManager {
     }
     const order = this.db.orders.find((o) => o.id === orderId || o.order_number === orderId);
     if (!order) throw new Error('Order not found.');
+
+    if (newStaffUsername) {
+      const staff = this.db.users.find((u) =>
+        u.username.toLowerCase() === newStaffUsername.toLowerCase() &&
+        u.role === 'employee' && u.status === 'active'
+      );
+      if (!staff) throw new Error('Assign Staff: shaqaalahan ma diiwaangashana ama account-kiisu ma active aha.');
+      order.assigned_staff_id = staff.id;
+    } else {
+      order.assigned_staff_id = null;
+    }
 
     const oldStaff = order.assigned_staff;
     order.assigned_staff = newStaffUsername;

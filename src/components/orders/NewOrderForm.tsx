@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Plane,
   FileCheck,
@@ -23,7 +23,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../services/api';
-import { ServiceType, PaymentType } from '../../types';
+import { ServiceType, PaymentType, User as StaffUser } from '../../types';
 
 interface NewOrderFormProps {
   onBack: () => void;
@@ -54,6 +54,30 @@ export const NewOrderForm: React.FC<NewOrderFormProps> = ({ onBack, onOrderCreat
   const [paymentNote, setPaymentNote] = useState('');
   const [notes, setNotes] = useState('');
   const [assignedStaff, setAssignedStaff] = useState('');
+  const [staffMembers, setStaffMembers] = useState<StaffUser[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (user?.role !== 'super_admin') {
+      setStaffMembers([]);
+      return;
+    }
+    api.getAssignableStaff()
+      .then((employees) => {
+        if (!cancelled) {
+          setStaffMembers(Array.isArray(employees)
+            ? employees.filter((employee: StaffUser) => employee.role === 'employee' && employee.status === 'active')
+            : []);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setStaffMembers([]);
+          showToast(err.message || 'Shaqaalaha diiwaangashan lama soo gelin karin.', 'error');
+        }
+      });
+    return () => { cancelled = true; };
+  }, [user?.role]);
 
   // Service Specific fields
   // Flight
@@ -939,10 +963,11 @@ export const NewOrderForm: React.FC<NewOrderFormProps> = ({ onBack, onOrderCreat
                   className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-500"
                 >
                   <option value="">Leave Unassigned</option>
-                  <option value="mohamed">Mohamed (Ticketing & Flights)</option>
-                  <option value="sarah">Sarah (Visa Operations)</option>
-                  <option value="ali">Ali (Support & Transfers)</option>
-                  <option value="admin">Super Admin (Self)</option>
+                  {staffMembers.map((staff) => (
+                    <option key={staff.id} value={staff.username}>
+                      @{staff.username} — {staff.profile.full_name} ({staff.profile.department})
+                    </option>
+                  ))}
                 </select>
               </div>
             )}

@@ -244,6 +244,11 @@ export const api = {
     });
   },
 
+  // Active employee accounts available for order assignment (always fresh; never use cached employee list)
+  async getAssignableStaff(): Promise<User[]> {
+    return request<User[]>('/assignable-staff', {}, 0);
+  },
+
   // Employees (Super Admin)
   async getEmployees(): Promise<any[]> {
     const cacheKey = 'employees';
@@ -329,6 +334,8 @@ export const api = {
     clearApiCache(`order_${id}`);
     clearApiCache('reports');
     clearApiCache('ar');
+    clearApiCache('transactions');
+    clearApiCache('dashboard_metrics');
     return request<Order>(`/orders/${id}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ status, reason }),
