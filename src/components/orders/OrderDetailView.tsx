@@ -1185,48 +1185,90 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({
                 </div>
               </div>
 
-              {/* Service Details Breakdown */}
-              <div className="p-4 bg-slate-900/60 rounded-xl border border-slate-800 text-xs space-y-2">
-                <span className="text-[10px] uppercase font-mono text-slate-400 block">Service & Itinerary Specifications</span>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
-                  {order.service_details?.departure_city && (
-                    <div>
-                      <span className="text-slate-400 block">From:</span>
-                      <span className="text-white font-semibold">{order.service_details.departure_city}</span>
+              {/* Service-specific receipt details: show only fields relevant to this order */}
+              {order.service_type === 'Flight Ticket' && (
+                <div className="p-4 bg-slate-900/60 rounded-xl border border-slate-800 text-xs space-y-4">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-700 pb-2">
+                    <span className="text-[10px] uppercase font-mono text-amber-300 font-bold tracking-wider">Flight Itinerary / Faahfaahinta Safarka</span>
+                    <span className="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-bold">
+                      {order.service_details?.trip_type === 'round_trip' ? 'ROUND TRIP' : 'ONE WAY'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-700">
+                      <span className="text-[10px] uppercase text-slate-400 block mb-1">Outbound Journey • Safarka Tegista</span>
+                      <p className="text-white font-bold text-sm">{order.service_details?.departure_city || 'Not provided'} <span className="text-amber-400 px-1">→</span> {order.service_details?.destination || 'Not provided'}</p>
+                      <p className="text-slate-300 mt-2"><span className="text-slate-400">Departure date:</span> <strong className="text-white font-mono">{order.service_details?.departure_date || 'Not provided'}</strong></p>
                     </div>
-                  )}
-                  {order.service_details?.destination && (
-                    <div>
-                      <span className="text-slate-400 block">To:</span>
-                      <span className="text-white font-semibold">{order.service_details.destination}</span>
-                    </div>
-                  )}
-                  {order.service_details?.departure_date && (
-                    <div>
-                      <span className="text-slate-400 block">Departure Date:</span>
-                      <span className="text-white font-mono">{order.service_details.departure_date}</span>
-                    </div>
-                  )}
-                  {order.service_details?.visa_type && (
-                    <div>
-                      <span className="text-slate-400 block">Visa Type:</span>
-                      <span className="text-white font-semibold">{order.service_details.visa_type}</span>
-                    </div>
-                  )}
-                  {order.service_details?.preferred_airline && (
-                    <div>
-                      <span className="text-slate-400 block">Airline / Provider:</span>
-                      <span className="text-white font-semibold">{order.service_details.preferred_airline}</span>
-                    </div>
-                  )}
-                  {order.service_details?.passenger_names && order.service_details.passenger_names.length > 0 && (
-                    <div className="col-span-2">
-                      <span className="text-slate-400 block">Passengers:</span>
-                      <span className="text-white">{order.service_details.passenger_names.join(', ')}</span>
+
+                    {order.service_details?.trip_type === 'round_trip' && (
+                      <div className="p-3 rounded-xl bg-slate-950/70 border border-emerald-500/30">
+                        <span className="text-[10px] uppercase text-emerald-300 block mb-1">Return Journey • Safarka Soo Noqoshada</span>
+                        <p className="text-white font-bold text-sm">{order.service_details?.destination || 'Not provided'} <span className="text-emerald-400 px-1">→</span> {order.service_details?.departure_city || 'Not provided'}</p>
+                        <p className="text-slate-300 mt-2"><span className="text-slate-400">Return date:</span> <strong className="text-white font-mono">{order.service_details?.return_date || 'NOT ENTERED'}</strong></p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
+                    <div><span className="text-slate-400 block">Airline</span><strong className="text-white">{order.service_details?.preferred_airline || 'Not specified'}</strong></div>
+                    <div><span className="text-slate-400 block">Cabin Class</span><strong className="text-white">{order.service_details?.cabin_class || 'Not specified'}</strong></div>
+                    <div><span className="text-slate-400 block">Adults</span><strong className="text-white">{Number(order.service_details?.adults || 0)}</strong></div>
+                    <div><span className="text-slate-400 block">Children / Infants</span><strong className="text-white">{Number(order.service_details?.children || 0)} / {Number(order.service_details?.infants || 0)}</strong></div>
+                  </div>
+
+                  <div className="border-t border-slate-700 pt-3">
+                    <span className="text-slate-400 block mb-1">Passenger Names • Magacyada Rakaabka</span>
+                    {Array.isArray(order.service_details?.passenger_names) && order.service_details.passenger_names.length > 0 ? (
+                      <ol className="list-decimal list-inside space-y-1 text-white font-medium">
+                        {order.service_details.passenger_names.map((name: string, index: number) => (
+                          <li key={index}>{name}</li>
+                        ))}
+                      </ol>
+                    ) : (
+                      <span className="text-slate-400 italic">Passenger names not entered</span>
+                    )}
+                  </div>
+
+                  {order.service_details?.additional_requirements && (
+                    <div className="border-t border-slate-700 pt-3">
+                      <span className="text-slate-400 block mb-1">Additional Requirements</span>
+                      <p className="text-white whitespace-pre-wrap">{order.service_details.additional_requirements}</p>
                     </div>
                   )}
                 </div>
-              </div>
+              )}
+
+              {order.service_type === 'Visa Service' && (
+                <div className="p-4 bg-slate-900/60 rounded-xl border border-slate-800 text-xs space-y-3">
+                  <span className="text-[10px] uppercase font-mono text-amber-300 font-bold">Visa Service Details</span>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div><span className="text-slate-400 block">Destination Country</span><strong className="text-white">{order.service_details?.destination_country || 'Not provided'}</strong></div>
+                    <div><span className="text-slate-400 block">Visa Type</span><strong className="text-white">{order.service_details?.visa_type || 'Not provided'}</strong></div>
+                    <div><span className="text-slate-400 block">Nationality</span><strong className="text-white">{order.service_details?.applicant_nationality || 'Not provided'}</strong></div>
+                    <div><span className="text-slate-400 block">Travel Date</span><strong className="text-white">{order.service_details?.intended_travel_date || 'Not provided'}</strong></div>
+                    <div><span className="text-slate-400 block">Number of Applicants</span><strong className="text-white">{order.service_details?.applicants_count ?? 'Not provided'}</strong></div>
+                  </div>
+                  {Array.isArray(order.service_details?.required_documents) && order.service_details.required_documents.length > 0 && (
+                    <div><span className="text-slate-400 block mb-1">Required Documents</span><ul className="list-disc list-inside text-white">{order.service_details.required_documents.map((item: string, index: number) => <li key={index}>{item}</li>)}</ul></div>
+                  )}
+                </div>
+              )}
+
+              {order.service_type !== 'Flight Ticket' && order.service_type !== 'Visa Service' && (
+                <div className="p-4 bg-slate-900/60 rounded-xl border border-slate-800 text-xs space-y-2">
+                  <span className="text-[10px] uppercase font-mono text-amber-300 font-bold">Service Details</span>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {Object.entries(order.service_details || {}).filter(([key, value]) => value !== null && value !== undefined && value !== '' && !Array.isArray(value)).map(([key, value]) => (
+                      <div key={key}>
+                        <span className="text-slate-400 block">{key.replace(/_/g, ' ')}</span>
+                        <strong className="text-white">{String(value)}</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Financial Summary */}
               <div className="border-t border-slate-800 pt-4">
