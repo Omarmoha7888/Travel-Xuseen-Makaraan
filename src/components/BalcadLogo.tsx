@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Upload, Image as ImageIcon, CheckCircle, RotateCcw } from 'lucide-react';
-import defaultLogoAsset from '../assets/images/balcad_wide_brand_logo_1791711428914.jpg';
+const defaultLogoAsset = '/new-balcad-logo.png';
 
 interface BalcadLogoProps {
   className?: string;
@@ -14,12 +14,12 @@ export const BalcadLogo: React.FC<BalcadLogoProps> = ({
   showUploadTrigger = false,
 }) => {
   const [logoSrc, setLogoSrc] = useState<string>(() => {
-    return localStorage.getItem('balcad_custom_logo') || defaultLogoAsset || '/balcad-logo.png';
+    return localStorage.getItem('balcad_custom_logo_v2') || defaultLogoAsset;
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem('balcad_custom_logo');
+    const stored = localStorage.getItem('balcad_custom_logo_v2');
     if (stored) {
       setLogoSrc(stored);
     }
@@ -31,7 +31,7 @@ export const BalcadLogo: React.FC<BalcadLogoProps> = ({
       const reader = new FileReader();
       reader.onload = (event) => {
         const result = event.target?.result as string;
-        localStorage.setItem('balcad_custom_logo', result);
+        localStorage.setItem('balcad_custom_logo_v2', result);
         setLogoSrc(result);
         setIsModalOpen(false);
       };
@@ -40,7 +40,7 @@ export const BalcadLogo: React.FC<BalcadLogoProps> = ({
   };
 
   const handleResetToDefault = () => {
-    localStorage.removeItem('balcad_custom_logo');
+    localStorage.removeItem('balcad_custom_logo_v2');
     setLogoSrc(defaultLogoAsset || '/balcad-logo.png');
     setIsModalOpen(false);
   };
