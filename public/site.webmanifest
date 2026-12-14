@@ -4,14 +4,14 @@
   "description": "Internal Admin & CRM Management System for Balcad Travel Agency.",
   "icons": [
     {
-      "src": "/new-balcad-icon.png?v=20261213",
-      "sizes": "192x192",
-      "type": "image/png",
+      "src": "/favicon.svg?v=20261214",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/new-balcad-icon.png?v=20261213",
-      "sizes": "512x512",
+      "src": "/new-balcad-icon.png?v=20261214",
+      "sizes": "any",
       "type": "image/png",
       "purpose": "any"
     }
