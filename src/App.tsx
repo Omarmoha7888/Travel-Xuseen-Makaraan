@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { ThemeProvider, useTheme } from './context/ThemeContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ToastProvider } from './context/ToastContext';
 import { Sidebar } from './components/layout/Sidebar';
@@ -22,7 +22,6 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 const MainLayout: React.FC = () => {
   const { user, loading } = useAuth();
-  const { theme } = useTheme();
   const { isRTL } = useLanguage();
 
   const [currentTab, setCurrentTab] = useState('dashboard');
@@ -70,9 +69,7 @@ const MainLayout: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen ${
-        theme === 'dark' ? 'bg-[#070A11] text-slate-100' : 'bg-[#F4F6F9] text-slate-900'
-      } flex transition-colors`}
+      className="min-h-screen bg-[#070A11] text-slate-100 flex transition-colors balcad-app-shell"
     >
       {/* Sidebar */}
       <Sidebar
