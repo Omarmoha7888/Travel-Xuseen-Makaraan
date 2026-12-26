@@ -92,7 +92,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 z-50 flex flex-col ${isCollapsed ? 'w-72 lg:w-[84px]' : 'w-72'} bg-[#090D16] text-slate-300 border-r border-[#1B2333] transition-all duration-300 ease-in-out ${
+        className={`fixed top-0 bottom-0 z-50 flex flex-col ${isCollapsed ? 'w-[84px]' : 'w-72'} bg-[#090D16] text-slate-300 border-r border-[#1B2333] transition-all duration-300 ease-in-out ${
           isRTL ? 'right-0 border-l border-r-0' : 'left-0'
         } ${
           isMobileOpen
@@ -103,10 +103,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         }`}
       >
         {/* Brand Header */}
-        <div className={`min-h-[88px] p-4 border-b border-[#1B2333]/80 bg-gradient-to-b from-[#111726]/60 to-transparent flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+        <div className={`min-h-[88px] p-4 border-b border-[#1B2333]/80 bg-gradient-to-b from-[#111726]/60 to-transparent flex items-center ${isCollapsed ? 'justify-center px-2 gap-1' : 'justify-between'}`}>
           {!isCollapsed && <BalcadLogo size="md" showUploadTrigger={true} />}
           {isCollapsed && <BalcadLogo size="xs" />}
-          <button type="button" onClick={onToggleCollapse} title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="hidden lg:flex rounded-lg p-2 text-slate-400 hover:text-amber-400 hover:bg-slate-800/70">{isCollapsed ? <PanelLeftOpen size={17}/> : <PanelLeftClose size={17}/>}</button>
+          <button type="button" onClick={onToggleCollapse} title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="flex rounded-lg p-2 text-slate-400 hover:text-amber-400 hover:bg-slate-800/70 shrink-0">{isCollapsed ? <PanelLeftOpen size={17}/> : <PanelLeftClose size={17}/>}</button>
         </div>
         {!isCollapsed && <div className="px-5 pt-5 pb-2 text-[10px] uppercase tracking-[.22em] font-bold text-slate-500">Main Menu</div>}
 
