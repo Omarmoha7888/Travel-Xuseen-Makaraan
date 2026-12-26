@@ -269,3 +269,31 @@ html.dark .max-w-md button[type="submit"] {
   html.dark main .rounded-3xl { border-radius: 20px; }
   html.dark header { padding-left: 12px; padding-right: 12px; }
 }
+
+
+/* Keep the atmospheric canvas visible behind every glass surface */
+html.dark #root > div.min-h-screen,
+html.dark .min-h-screen.w-full.bg-\[\#070A11\] {
+  background: transparent !important;
+}
+html.dark #root > div.min-h-screen::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 82% 18%,rgba(205,157,62,.10),transparent 34%),
+    radial-gradient(ellipse at 10% 82%,rgba(78,101,137,.12),transparent 38%);
+}
+html.dark #root > div.min-h-screen > * { position: relative; z-index: 1; }
+html.dark .max-w-md > .bg-\[\#0E1422\] { position: relative; overflow: hidden; }
+html.dark .max-w-md > .bg-\[\#0E1422\]::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg,transparent,#e3bd68,transparent);
+  opacity: .8;
+  pointer-events: none;
+}
