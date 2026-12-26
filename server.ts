@@ -479,13 +479,22 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
   // Reset OTP attempt tracker for this user
   otpAttemptTracker.delete(user.id);
 
-  // Dispatch OTP email through EmailJS
-  await sendOtpViaEmailJs({
+  // Dispatch OTP email through EmailJS and stop login if delivery fails.
+  const emailResult = await sendOtpViaEmailJs({
     email: targetEmail,
     fullName: user.profile?.full_name || user.username,
     otpCode,
     origin: (req.headers.origin as string) || 'https://balcadtravel.vercel.app',
   });
+
+  if (!emailResult.success) {
+    activeOtpsByUserId.delete(user.id);
+    console.error('[Balcad OTP] EmailJS delivery failed:', emailResult.error || 'Unknown EmailJS error');
+    return res.status(502).json({
+      error: 'EmailJS ma uusan dirin koodhka xaqiijinta. Fadlan hubi EmailJS Service, Template iyo Public/Private Key.',
+      emailDeliveryFailed: true,
+    });
+  }
 
   // Log activity
   dbManager.logActivity({
@@ -676,13 +685,22 @@ app.post('/api/auth/resend-otp', async (req: Request, res: Response) => {
   // Reset attempt tracker on resend
   otpAttemptTracker.delete(user.id);
 
-  // Send EmailJS email
-  await sendOtpViaEmailJs({
+  // Send EmailJS email and report the real provider failure if delivery fails.
+  const emailResult = await sendOtpViaEmailJs({
     email: targetEmail,
     fullName: user.profile?.full_name || user.username,
     otpCode: newOtpCode,
     origin: (req.headers.origin as string) || 'https://balcadtravel.vercel.app',
   });
+
+  if (!emailResult.success) {
+    activeOtpsByUserId.delete(user.id);
+    console.error('[Balcad OTP] EmailJS resend failed:', emailResult.error || 'Unknown EmailJS error');
+    return res.status(502).json({
+      error: 'EmailJS ma uusan dirin koodhka cusub. Fadlan hubi EmailJS Service iyo Template.',
+      emailDeliveryFailed: true,
+    });
+  }
 
   dbManager.logActivity({
     user_id: user.id,
