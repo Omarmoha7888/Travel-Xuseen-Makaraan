@@ -92,7 +92,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 z-50 flex flex-col ${isCollapsed ? 'w-[84px]' : 'w-72'} bg-[#090D16] text-slate-300 border-r border-[#1B2333] transition-all duration-300 ease-in-out ${
+        className={`fixed top-0 bottom-0 z-50 flex flex-col ${isCollapsed ? 'w-72 lg:w-[84px]' : 'w-72'} bg-[#090D16] text-slate-300 border-r border-[#1B2333] transition-all duration-300 ease-in-out ${
           isRTL ? 'right-0 border-l border-r-0' : 'left-0'
         } ${
           isMobileOpen
@@ -206,14 +206,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>}
             </div>
 
-            {!isCollapsed && <button
+            <button
               type="button"
               onClick={() => logout()}
               title={t('logout')}
               className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer active:scale-95 duration-75 transition-colors"
             >
               <LogOut className="w-4 h-4" />
-            </button>}
+            </button>
           </div>
         </div>
       </aside>
