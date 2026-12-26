@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Search,
-  Moon,
-  Sun,
   Bell,
   Globe,
   Menu,
@@ -16,7 +14,6 @@ import {
   KeyRound,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { Language } from '../../types';
 import { api } from '../../services/api';
@@ -36,7 +33,6 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigateTab,
 }) => {
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const { language, setLanguage, t, isRTL } = useLanguage();
 
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -146,17 +142,6 @@ export const Header: React.FC<HeaderProps> = ({
           <Calendar className="w-3.5 h-3.5 text-amber-400" />
           <span>{currentDateFormatted}</span>
         </div>
-
-        {/* Theme Switch */}
-        <button
-          type="button"
-          onClick={toggleTheme}
-          title={theme === 'dark' ? t('theme_light') : t('theme_dark')}
-          className="p-2 rounded-xl text-slate-300 hover:text-amber-400 hover:bg-slate-800/60 transition active:scale-95 duration-75 cursor-pointer border border-transparent hover:border-slate-700"
-        >
-          {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-blue-400" />}
-        </button>
-
         {/* Language Selector */}
         <div className="relative" ref={langRef}>
           <button
