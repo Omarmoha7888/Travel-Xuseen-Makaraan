@@ -30,6 +30,7 @@ const MainLayout: React.FC = () => {
   const [ordersFilter, setOrdersFilter] = useState<string>('All');
   const [ordersServiceFilter, setOrdersServiceFilter] = useState<string>('All');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
 
   if (loading) {
@@ -79,13 +80,15 @@ const MainLayout: React.FC = () => {
         setCurrentTab={handleNavigateTab}
         isMobileOpen={isMobileSidebarOpen}
         setIsMobileOpen={setIsMobileSidebarOpen}
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={() => setIsSidebarCollapsed((v) => !v)}
         unreadMessagesCount={3}
       />
 
       {/* Main Content Area */}
       <div
         className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ${
-          isRTL ? 'lg:mr-72' : 'lg:ml-72'
+          isRTL ? (isSidebarCollapsed ? 'lg:mr-[84px]' : 'lg:mr-72') : (isSidebarCollapsed ? 'lg:ml-[84px]' : 'lg:ml-72')
         }`}
       >
         <Header
@@ -98,7 +101,7 @@ const MainLayout: React.FC = () => {
           onNavigateTab={handleNavigateTab}
         />
 
-        <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-none w-full mx-auto">
           <ErrorBoundary>
             {selectedOrderId ? (
               <OrderDetailView
