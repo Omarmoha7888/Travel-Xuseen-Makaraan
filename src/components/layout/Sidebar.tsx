@@ -13,6 +13,8 @@ import {
   Settings,
   LogOut,
   ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
   Shield,
   ShieldCheck,
   Briefcase,
@@ -27,6 +29,8 @@ interface SidebarProps {
   unreadMessagesCount?: number;
   isMobileOpen: boolean;
   setIsMobileOpen: (open: boolean) => void;
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -35,6 +39,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   unreadMessagesCount = 3,
   isMobileOpen,
   setIsMobileOpen,
+  isCollapsed,
+  onToggleCollapse,
 }) => {
   const { user, logout } = useAuth();
   const { t, isRTL } = useLanguage();
@@ -86,7 +92,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 z-50 flex flex-col w-72 bg-[#090D16] text-slate-300 border-r border-[#1B2333] transition-all duration-300 ease-in-out ${
+        className={`fixed top-0 bottom-0 z-50 flex flex-col ${isCollapsed ? 'w-[84px]' : 'w-72'} bg-[#090D16] text-slate-300 border-r border-[#1B2333] transition-all duration-300 ease-in-out ${
           isRTL ? 'right-0 border-l border-r-0' : 'left-0'
         } ${
           isMobileOpen
@@ -97,9 +103,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         }`}
       >
         {/* Brand Header */}
-        <div className="p-4 border-b border-[#1B2333]/80 bg-gradient-to-b from-[#111726]/60 to-transparent flex items-center justify-center">
-          <BalcadLogo size="md" showUploadTrigger={true} />
+        <div className={`min-h-[88px] p-4 border-b border-[#1B2333]/80 bg-gradient-to-b from-[#111726]/60 to-transparent flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+          {!isCollapsed && <BalcadLogo size="md" showUploadTrigger={true} />}
+          {isCollapsed && <BalcadLogo size="xs" />}
+          <button type="button" onClick={onToggleCollapse} title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="hidden lg:flex rounded-lg p-2 text-slate-400 hover:text-amber-400 hover:bg-slate-800/70">{isCollapsed ? <PanelLeftOpen size={17}/> : <PanelLeftClose size={17}/>}</button>
         </div>
+        {!isCollapsed && <div className="px-5 pt-5 pb-2 text-[10px] uppercase tracking-[.22em] font-bold text-slate-500">Main Menu</div>}
 
         {/* Navigation List */}
         <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1 scrollbar-thin scrollbar-thumb-slate-800">
@@ -111,22 +120,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => handleNavClick(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition-all duration-100 group relative cursor-pointer active:scale-[0.98] select-none ${
+                title={isCollapsed ? item.label : undefined}
+                className={`w-full flex items-center ${isCollapsed ? 'justify-center px-2' : 'justify-between px-3.5'} py-3 rounded-xl font-medium text-xs sm:text-sm transition-all duration-100 group relative cursor-pointer active:scale-[0.98] select-none ${
                   isActive
                     ? 'bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent text-amber-300 font-semibold border-l-4 border-amber-500 shadow-sm'
                     : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                 }`}
               >
-                <div className="flex items-center gap-3">
+                <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
                   <Icon
                     className={`w-4 h-4 transition-colors ${
                       isActive ? 'text-amber-400' : 'text-slate-400 group-hover:text-amber-400'
                     }`}
                   />
-                  <span>{item.label}</span>
+                  {!isCollapsed && <span>{item.label}</span>}
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                {!isCollapsed && <div className="flex items-center gap-1.5">
                   {item.badge !== undefined && (
                     <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-red-500 text-white shadow-sm">
                       {item.badge}
@@ -145,14 +155,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {isActive && (
                     <ChevronRight className={`w-3.5 h-3.5 text-amber-400 ${isRTL ? 'rotate-180' : ''}`} />
                   )}
-                </div>
+                </div>}
               </button>
             );
           })}
         </div>
 
         {/* Flight Visual Art Card (from reference mockup) */}
-        <div className="px-3 pb-3">
+        {!isCollapsed && <div className="px-3 pb-3">
           <div className="relative overflow-hidden rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#131B2E] to-[#0A0E18] p-3 text-center shadow-lg group">
             <div className="relative h-24 w-full overflow-hidden rounded-xl mb-2">
               <img
@@ -170,14 +180,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
 
+        }
         {/* User Card & Logout */}
-        <div className="p-3 border-t border-[#1B2333] bg-[#070A11]">
-          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/60 border border-slate-800">
-            <div className="flex items-center gap-2.5 overflow-hidden">
+        <div className={`p-3 border-t border-[#1B2333] bg-[#070A11] ${isCollapsed ? 'flex justify-center' : ''}`}>
+          <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'} p-2 rounded-xl bg-slate-900/60 border border-slate-800`}>
+            <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-2.5'} overflow-hidden`}>
               <div className="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-bold text-xs shrink-0">
                 {user?.profile?.full_name ? user.profile.full_name[0] : 'U'}
               </div>
-              <div className="flex flex-col min-w-0">
+              {!isCollapsed && <div className="flex flex-col min-w-0">
                 <span className="text-xs font-semibold text-white truncate">
                   {user?.profile?.full_name || user?.username}
                 </span>
@@ -192,17 +203,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </>
                   )}
                 </span>
-              </div>
+              </div>}
             </div>
 
-            <button
+            {!isCollapsed && <button
               type="button"
               onClick={() => logout()}
               title={t('logout')}
               className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer active:scale-95 duration-75 transition-colors"
             >
               <LogOut className="w-4 h-4" />
-            </button>
+            </button>}
           </div>
         </div>
       </aside>
