@@ -506,7 +506,7 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
     details: `One-Time Password (OTP) dispatched to ${maskEmail(targetEmail)} for user ${user.username}`,
   });
 
-  console.log(`[Balcad OTP] Dispatched code ${otpCode} to ${targetEmail} for ${user.username}`);
+  console.log(`[Balcad OTP] Dispatch completed for ${maskEmail(targetEmail)} (user: ${user.username})`);
 
   return res.json({
     requiresOtp: true,
@@ -711,7 +711,7 @@ app.post('/api/auth/resend-otp', async (req: Request, res: Response) => {
     details: `New OTP code dispatched to ${maskEmail(targetEmail)} for user ${user.username}`,
   });
 
-  console.log(`[Balcad OTP] Resent code ${newOtpCode} to ${targetEmail} for ${user.username}`);
+  console.log(`[Balcad OTP] Resend completed for ${maskEmail(targetEmail)} (user: ${user.username})`);
 
   res.json({
     success: true,
