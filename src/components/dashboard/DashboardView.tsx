@@ -440,29 +440,29 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* 3. KPI Cards Grid - Fully Interactive & Responsive */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <div className="balcad-kpi-card grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
         {/* 1. New Requests */}
         <div
           role="button"
           tabIndex={0}
           onClick={() => onNavigateTab('orders', 'New')}
-          className="bg-[#111726] border border-slate-800/80 hover:border-blue-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
+          className="balcad-kpi-card bg-[#111726] border border-slate-800/80 hover:border-blue-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-400 group-hover:scale-105 transition">
-              <Inbox className="w-5 h-5" />
+          <div className="balcad-kpi-card flex items-center justify-between mb-2">
+            <div className="balcad-kpi-card w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-400 group-hover:scale-105 transition">
+              <Inbox className="balcad-kpi-card w-5 h-5" />
             </div>
-            <span className="text-[10px] text-blue-400 font-semibold flex items-center gap-0.5">
+            <span className="balcad-kpi-card text-[10px] text-blue-400 font-semibold flex items-center gap-0.5">
               Live
             </span>
           </div>
-          <span className="text-xs text-slate-400 font-medium group-hover:text-blue-300 transition-colors">
+          <span className="balcad-kpi-card text-xs text-slate-400 font-medium group-hover:text-blue-300 transition-colors">
             {t('new_requests')}
           </span>
-          <div className="text-xl font-extrabold text-white mt-0.5">
+          <div className="balcad-kpi-card text-xl font-extrabold text-white mt-0.5">
             {metrics?.new_requests ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Click to view</span>
+          <span className="balcad-kpi-card text-[10px] text-slate-500 mt-1 block">Click to view</span>
         </div>
 
         {/* 2. Pending Orders */}
@@ -470,23 +470,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           role="button"
           tabIndex={0}
           onClick={() => onNavigateTab('orders', 'Pending')}
-          className="bg-[#111726] border border-slate-800/80 hover:border-amber-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
+          className="balcad-kpi-card bg-[#111726] border border-slate-800/80 hover:border-amber-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 group-hover:scale-105 transition">
-              <Clock className="w-5 h-5" />
+          <div className="balcad-kpi-card flex items-center justify-between mb-2">
+            <div className="balcad-kpi-card w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 group-hover:scale-105 transition">
+              <Clock className="balcad-kpi-card w-5 h-5" />
             </div>
-            <span className="text-[10px] text-amber-400 font-semibold flex items-center gap-0.5">
+            <span className="balcad-kpi-card text-[10px] text-amber-400 font-semibold flex items-center gap-0.5">
               Live
             </span>
           </div>
-          <span className="text-xs text-slate-400 font-medium group-hover:text-amber-300 transition-colors">
+          <span className="balcad-kpi-card text-xs text-slate-400 font-medium group-hover:text-amber-300 transition-colors">
             {t('pending_orders')}
           </span>
-          <div className="text-xl font-extrabold text-white mt-0.5">
+          <div className="balcad-kpi-card text-xl font-extrabold text-white mt-0.5">
             {metrics?.pending_orders ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Click to view</span>
+          <span className="balcad-kpi-card text-[10px] text-slate-500 mt-1 block">Click to view</span>
         </div>
 
         {/* 3. In Progress */}
@@ -494,23 +494,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           role="button"
           tabIndex={0}
           onClick={() => onNavigateTab('orders', 'In Progress')}
-          className="bg-[#111726] border border-slate-800/80 hover:border-purple-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
+          className="balcad-kpi-card bg-[#111726] border border-slate-800/80 hover:border-purple-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400 group-hover:scale-105 transition">
-              <Settings className="w-5 h-5" />
+          <div className="balcad-kpi-card flex items-center justify-between mb-2">
+            <div className="balcad-kpi-card w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400 group-hover:scale-105 transition">
+              <Settings className="balcad-kpi-card w-5 h-5" />
             </div>
-            <span className="text-[10px] text-purple-400 font-semibold flex items-center gap-0.5">
+            <span className="balcad-kpi-card text-[10px] text-purple-400 font-semibold flex items-center gap-0.5">
               Live
             </span>
           </div>
-          <span className="text-xs text-slate-400 font-medium group-hover:text-purple-300 transition-colors">
+          <span className="balcad-kpi-card text-xs text-slate-400 font-medium group-hover:text-purple-300 transition-colors">
             {t('in_progress')}
           </span>
-          <div className="text-xl font-extrabold text-white mt-0.5">
+          <div className="balcad-kpi-card text-xl font-extrabold text-white mt-0.5">
             {metrics?.in_progress_orders ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Click to view</span>
+          <span className="balcad-kpi-card text-[10px] text-slate-500 mt-1 block">Click to view</span>
         </div>
 
         {/* 4. Available Orders */}
@@ -518,23 +518,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           role="button"
           tabIndex={0}
           onClick={() => onNavigateTab('orders', 'Available')}
-          className="bg-[#111726] border border-slate-800/80 hover:border-indigo-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
+          className="balcad-kpi-card bg-[#111726] border border-slate-800/80 hover:border-indigo-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover:scale-105 transition">
-              <Calendar className="w-5 h-5" />
+          <div className="balcad-kpi-card flex items-center justify-between mb-2">
+            <div className="balcad-kpi-card w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover:scale-105 transition">
+              <Calendar className="balcad-kpi-card w-5 h-5" />
             </div>
-            <span className="text-[10px] text-indigo-400 font-semibold flex items-center gap-0.5">
+            <span className="balcad-kpi-card text-[10px] text-indigo-400 font-semibold flex items-center gap-0.5">
               Live
             </span>
           </div>
-          <span className="text-xs text-slate-400 font-medium group-hover:text-indigo-300 transition-colors">
+          <span className="balcad-kpi-card text-xs text-slate-400 font-medium group-hover:text-indigo-300 transition-colors">
             {t('available_orders')}
           </span>
-          <div className="text-xl font-extrabold text-white mt-0.5">
+          <div className="balcad-kpi-card text-xl font-extrabold text-white mt-0.5">
             {metrics?.available_orders ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Click to view</span>
+          <span className="balcad-kpi-card text-[10px] text-slate-500 mt-1 block">Click to view</span>
         </div>
 
         {/* 5. Confirmed Orders */}
@@ -542,23 +542,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           role="button"
           tabIndex={0}
           onClick={() => onNavigateTab('orders', 'Confirmed')}
-          className="bg-[#111726] border border-slate-800/80 hover:border-emerald-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
+          className="balcad-kpi-card bg-[#111726] border border-slate-800/80 hover:border-emerald-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition">
-              <CheckCircle2 className="w-5 h-5" />
+          <div className="balcad-kpi-card flex items-center justify-between mb-2">
+            <div className="balcad-kpi-card w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition">
+              <CheckCircle2 className="balcad-kpi-card w-5 h-5" />
             </div>
-            <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-0.5">
+            <span className="balcad-kpi-card text-[10px] text-emerald-400 font-semibold flex items-center gap-0.5">
               Live
             </span>
           </div>
-          <span className="text-xs text-slate-400 font-medium group-hover:text-emerald-300 transition-colors">
+          <span className="balcad-kpi-card text-xs text-slate-400 font-medium group-hover:text-emerald-300 transition-colors">
             {t('confirmed_orders')}
           </span>
-          <div className="text-xl font-extrabold text-white mt-0.5">
+          <div className="balcad-kpi-card text-xl font-extrabold text-white mt-0.5">
             {metrics?.confirmed_orders ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Click to view</span>
+          <span className="balcad-kpi-card text-[10px] text-slate-500 mt-1 block">Click to view</span>
         </div>
 
         {/* 6. Completed Orders */}
@@ -566,23 +566,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           role="button"
           tabIndex={0}
           onClick={() => onNavigateTab('orders', 'Completed')}
-          className="bg-[#111726] border border-slate-800/80 hover:border-teal-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
+          className="balcad-kpi-card bg-[#111726] border border-slate-800/80 hover:border-teal-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-10 h-10 rounded-xl bg-teal-500/20 flex items-center justify-center text-teal-300 group-hover:scale-105 transition">
-              <CheckCheck className="w-5 h-5" />
+          <div className="balcad-kpi-card flex items-center justify-between mb-2">
+            <div className="balcad-kpi-card w-10 h-10 rounded-xl bg-teal-500/20 flex items-center justify-center text-teal-300 group-hover:scale-105 transition">
+              <CheckCheck className="balcad-kpi-card w-5 h-5" />
             </div>
-            <span className="text-[10px] text-teal-400 font-semibold flex items-center gap-0.5">
+            <span className="balcad-kpi-card text-[10px] text-teal-400 font-semibold flex items-center gap-0.5">
               Live
             </span>
           </div>
-          <span className="text-xs text-slate-400 font-medium group-hover:text-teal-300 transition-colors">
+          <span className="balcad-kpi-card text-xs text-slate-400 font-medium group-hover:text-teal-300 transition-colors">
             {t('completed_orders')}
           </span>
-          <div className="text-xl font-extrabold text-white mt-0.5">
+          <div className="balcad-kpi-card text-xl font-extrabold text-white mt-0.5">
             {metrics?.completed_orders ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Click to view</span>
+          <span className="balcad-kpi-card text-[10px] text-slate-500 mt-1 block">Click to view</span>
         </div>
 
         {/* 7. Rejected Orders */}
@@ -590,23 +590,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           role="button"
           tabIndex={0}
           onClick={() => onNavigateTab('orders', 'Rejected')}
-          className="bg-[#111726] border border-slate-800/80 hover:border-red-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
+          className="balcad-kpi-card bg-[#111726] border border-slate-800/80 hover:border-red-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center text-red-400 group-hover:scale-105 transition">
-              <XCircle className="w-5 h-5" />
+          <div className="balcad-kpi-card flex items-center justify-between mb-2">
+            <div className="balcad-kpi-card w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center text-red-400 group-hover:scale-105 transition">
+              <XCircle className="balcad-kpi-card w-5 h-5" />
             </div>
-            <span className="text-[10px] text-red-400 font-semibold flex items-center gap-0.5">
+            <span className="balcad-kpi-card text-[10px] text-red-400 font-semibold flex items-center gap-0.5">
               Live
             </span>
           </div>
-          <span className="text-xs text-slate-400 font-medium group-hover:text-red-300 transition-colors">
+          <span className="balcad-kpi-card text-xs text-slate-400 font-medium group-hover:text-red-300 transition-colors">
             {t('rejected_orders')}
           </span>
-          <div className="text-xl font-extrabold text-white mt-0.5">
+          <div className="balcad-kpi-card text-xl font-extrabold text-white mt-0.5">
             {metrics?.rejected_orders ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Click to view</span>
+          <span className="balcad-kpi-card text-[10px] text-slate-500 mt-1 block">Click to view</span>
         </div>
 
         {/* 8. Debt Orders */}
@@ -614,23 +614,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           role="button"
           tabIndex={0}
           onClick={() => onNavigateTab('ar_report')}
-          className="bg-[#111726] border border-amber-500/40 hover:border-amber-400 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md cursor-pointer active:scale-95 select-none group"
+          className="balcad-kpi-card bg-[#111726] border border-amber-500/40 hover:border-amber-400 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md cursor-pointer active:scale-95 select-none group"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 group-hover:scale-105 transition">
-              <AlertCircle className="w-5 h-5" />
+          <div className="balcad-kpi-card flex items-center justify-between mb-2">
+            <div className="balcad-kpi-card w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 group-hover:scale-105 transition">
+              <AlertCircle className="balcad-kpi-card w-5 h-5" />
             </div>
-            <span className="text-[10px] text-amber-400 font-semibold flex items-center gap-0.5">
+            <span className="balcad-kpi-card text-[10px] text-amber-400 font-semibold flex items-center gap-0.5">
               AR Debt
             </span>
           </div>
-          <span className="text-xs text-amber-300 font-medium group-hover:text-amber-200 transition-colors">
+          <span className="balcad-kpi-card text-xs text-amber-300 font-medium group-hover:text-amber-200 transition-colors">
             {t('debt_orders')}
           </span>
-          <div className="text-xl font-extrabold text-white mt-0.5">
+          <div className="balcad-kpi-card text-xl font-extrabold text-white mt-0.5">
             {metrics?.debt_orders ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Open AR Report</span>
+          <span className="balcad-kpi-card text-[10px] text-slate-500 mt-1 block">Open AR Report</span>
         </div>
 
         {/* 9. Total Outstanding Debt */}
@@ -638,21 +638,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           role="button"
           tabIndex={0}
           onClick={() => onNavigateTab('ar_report')}
-          className="bg-gradient-to-br from-[#161F33] to-[#101626] border border-amber-500/50 hover:border-amber-400 hover:from-[#1b253d] rounded-2xl p-4 transition-all duration-100 shadow-lg cursor-pointer active:scale-95 select-none group"
+          className="balcad-kpi-card bg-gradient-to-br from-[#161F33] to-[#101626] border border-amber-500/50 hover:border-amber-400 hover:from-[#1b253d] rounded-2xl p-4 transition-all duration-100 shadow-lg cursor-pointer active:scale-95 select-none group"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition">
-              <DollarSign className="w-5 h-5" />
+          <div className="balcad-kpi-card flex items-center justify-between mb-2">
+            <div className="balcad-kpi-card w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition">
+              <DollarSign className="balcad-kpi-card w-5 h-5" />
             </div>
-            <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-0.5">
+            <span className="balcad-kpi-card text-[10px] text-emerald-400 font-semibold flex items-center gap-0.5">
               Receivable
             </span>
           </div>
-          <span className="text-xs text-amber-300 font-bold">{t('total_outstanding_debt')}</span>
-          <div className="text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-amber-200 mt-0.5 font-mono">
+          <span className="balcad-kpi-card text-xs text-amber-300 font-bold">{t('total_outstanding_debt')}</span>
+          <div className="balcad-kpi-card text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-amber-200 mt-0.5 font-mono">
             ${(metrics?.total_outstanding_debt ?? 0).toLocaleString()}
           </div>
-          <span className="text-[10px] text-slate-400 mt-1 block">Open AR Report</span>
+          <span className="balcad-kpi-card text-[10px] text-slate-400 mt-1 block">Open AR Report</span>
         </div>
 
         {/* 10. Today's Requests */}
@@ -660,23 +660,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           role="button"
           tabIndex={0}
           onClick={() => onNavigateTab('orders', 'New')}
-          className="bg-[#111726] border border-slate-800/80 hover:border-cyan-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
+          className="balcad-kpi-card bg-[#111726] border border-slate-800/80 hover:border-cyan-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center text-cyan-400 group-hover:scale-105 transition">
-              <UserPlus className="w-5 h-5" />
+          <div className="balcad-kpi-card flex items-center justify-between mb-2">
+            <div className="balcad-kpi-card w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center text-cyan-400 group-hover:scale-105 transition">
+              <UserPlus className="balcad-kpi-card w-5 h-5" />
             </div>
-            <span className="text-[10px] text-cyan-400 font-semibold flex items-center gap-0.5">
+            <span className="balcad-kpi-card text-[10px] text-cyan-400 font-semibold flex items-center gap-0.5">
               Today
             </span>
           </div>
-          <span className="text-xs text-slate-400 font-medium group-hover:text-cyan-300 transition-colors">
+          <span className="balcad-kpi-card text-xs text-slate-400 font-medium group-hover:text-cyan-300 transition-colors">
             {t('todays_requests')}
           </span>
-          <div className="text-xl font-extrabold text-white mt-0.5">
+          <div className="balcad-kpi-card text-xl font-extrabold text-white mt-0.5">
             {metrics?.todays_requests ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Click to view</span>
+          <span className="balcad-kpi-card text-[10px] text-slate-500 mt-1 block">Click to view</span>
         </div>
 
         {/* 11. Today's Orders */}
@@ -684,23 +684,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           role="button"
           tabIndex={0}
           onClick={() => onNavigateTab('orders', 'All')}
-          className="bg-[#111726] border border-slate-800/80 hover:border-sky-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
+          className="balcad-kpi-card bg-[#111726] border border-slate-800/80 hover:border-sky-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-10 h-10 rounded-xl bg-sky-500/20 flex items-center justify-center text-sky-400 group-hover:scale-105 transition">
-              <ShoppingCart className="w-5 h-5" />
+          <div className="balcad-kpi-card flex items-center justify-between mb-2">
+            <div className="balcad-kpi-card w-10 h-10 rounded-xl bg-sky-500/20 flex items-center justify-center text-sky-400 group-hover:scale-105 transition">
+              <ShoppingCart className="balcad-kpi-card w-5 h-5" />
             </div>
-            <span className="text-[10px] text-sky-400 font-semibold flex items-center gap-0.5">
+            <span className="balcad-kpi-card text-[10px] text-sky-400 font-semibold flex items-center gap-0.5">
               Today
             </span>
           </div>
-          <span className="text-xs text-slate-400 font-medium group-hover:text-sky-300 transition-colors">
+          <span className="balcad-kpi-card text-xs text-slate-400 font-medium group-hover:text-sky-300 transition-colors">
             {t('todays_orders')}
           </span>
-          <div className="text-xl font-extrabold text-white mt-0.5">
+          <div className="balcad-kpi-card text-xl font-extrabold text-white mt-0.5">
             {metrics?.todays_orders ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Click to view</span>
+          <span className="balcad-kpi-card text-[10px] text-slate-500 mt-1 block">Click to view</span>
         </div>
 
         {/* 12. Active Employees */}
@@ -714,21 +714,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               onNavigateTab('messages');
             }
           }}
-          className="bg-[#111726] border border-slate-800/80 hover:border-blue-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
+          className="balcad-kpi-card bg-[#111726] border border-slate-800/80 hover:border-blue-500/50 hover:bg-slate-900/80 rounded-2xl p-4 transition-all duration-100 shadow-md group cursor-pointer active:scale-95 select-none"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-400 group-hover:scale-105 transition">
-              <Users className="w-5 h-5" />
+          <div className="balcad-kpi-card flex items-center justify-between mb-2">
+            <div className="balcad-kpi-card w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-400 group-hover:scale-105 transition">
+              <Users className="balcad-kpi-card w-5 h-5" />
             </div>
-            <span className="text-[10px] text-slate-400 font-semibold">Active</span>
+            <span className="balcad-kpi-card text-[10px] text-slate-400 font-semibold">Active</span>
           </div>
-          <span className="text-xs text-slate-400 font-medium group-hover:text-blue-300 transition-colors">
+          <span className="balcad-kpi-card text-xs text-slate-400 font-medium group-hover:text-blue-300 transition-colors">
             {t('active_employees')}
           </span>
-          <div className="text-xl font-extrabold text-white mt-0.5">
+          <div className="balcad-kpi-card text-xl font-extrabold text-white mt-0.5">
             {metrics?.active_employees ?? 0}
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">
+          <span className="balcad-kpi-card text-[10px] text-slate-500 mt-1 block">
             {user?.role === 'super_admin' ? 'Manage Staff' : 'View Team'}
           </span>
         </div>
