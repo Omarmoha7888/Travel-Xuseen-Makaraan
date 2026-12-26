@@ -246,7 +246,7 @@ html.dark main .text-white { text-shadow: 0 1px 10px rgba(255,255,255,.035); }
 
 /* Login screen: floating glass panel with gold focus and a soft atmospheric backdrop */
 html.dark body:has(.max-w-md) { background: #07090e; }
-html.dark .max-w-md > .bg-[#0E1422] {
+html.dark .max-w-md > div[class*="bg-[#0E1422]"] {
   background: linear-gradient(145deg,rgba(34,37,45,.88),rgba(10,14,22,.91)) !important;
   border: 1px solid rgba(226,190,112,.32) !important;
   border-radius: 28px !important;
