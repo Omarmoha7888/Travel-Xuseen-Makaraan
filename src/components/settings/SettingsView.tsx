@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import {
   Settings as SettingsIcon,
-  Moon,
-  Sun,
   Globe,
   Building,
   Shield,
@@ -15,7 +13,6 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { BalcadLogo } from '../BalcadLogo';
@@ -24,7 +21,6 @@ import { api } from '../../services/api';
 
 export const SettingsView: React.FC = () => {
   const { user } = useAuth();
-  const { theme, setTheme } = useTheme();
   const { language, setLanguage, t } = useLanguage();
   const { showToast } = useToast();
 
@@ -212,58 +208,7 @@ export const SettingsView: React.FC = () => {
           </div>
         </form>
       </div>
-
-      {/* 2. Theme and Interface */}
-      <div className="bg-[#111726] border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
-        <h3 className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-          <Sun className="w-4 h-4" />
-          <span>Appearance & Color Scheme</span>
-        </h3>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <button
-            type="button"
-            onClick={() => setTheme('dark')}
-            className={`p-4 rounded-2xl border cursor-pointer text-left transition-all duration-75 active:scale-95 flex items-center gap-3.5 ${
-              theme === 'dark'
-                ? 'bg-amber-500/10 border-amber-400 text-white shadow-sm'
-                : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white'
-            }`}
-          >
-            <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-amber-400 shrink-0">
-              <Moon className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="font-bold text-sm block">Dark Mode (Gold & Black)</span>
-              <span className="text-[11px] text-slate-400 block mt-0.5">
-                Premium dark luxury travel agency identity
-              </span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setTheme('light')}
-            className={`p-4 rounded-2xl border cursor-pointer text-left transition-all duration-75 active:scale-95 flex items-center gap-3.5 ${
-              theme === 'light'
-                ? 'bg-amber-500/10 border-amber-400 text-white shadow-sm'
-                : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white'
-            }`}
-          >
-            <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-center text-amber-500 shrink-0">
-              <Sun className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="font-bold text-sm block">Light Mode (Clean White)</span>
-              <span className="text-[11px] text-slate-400 block mt-0.5">
-                Crisp high-contrast daytime interface
-              </span>
-            </div>
-          </button>
-        </div>
-      </div>
-
-      {/* 3. Language and Localization */}
+      {/* Language and Localization */}
       <div className="bg-[#111726] border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
         <h3 className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
           <Globe className="w-4 h-4" />
