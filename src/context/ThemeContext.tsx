@@ -11,21 +11,21 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
-    return (localStorage.getItem('balcad_crm_theme_glass_v2') as ThemeMode) || 'dark';
+    return 'dark';
   });
 
   useEffect(() => {
-    localStorage.setItem('balcad_crm_theme_glass_v2', theme);
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    document.documentElement.classList.toggle('light', theme === 'light');
+    localStorage.setItem('balcad_crm_theme_glass_v2', 'dark');
+    document.documentElement.classList.add('dark');
+    document.documentElement.classList.remove('light');
   }, [theme]);
 
   const toggleTheme = () => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setThemeState('dark');
   };
 
   const setTheme = (newTheme: ThemeMode) => {
-    setThemeState(newTheme);
+    setThemeState('dark');
   };
 
   return (
