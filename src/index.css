@@ -297,3 +297,164 @@ html.dark .max-w-md > .bg-\[\#0E1422\]::after {
   opacity: .8;
   pointer-events: none;
 }
+
+
+/* BALCAD PREMIUM SOLID GOLD SYSTEM — replaces translucent/glass surfaces */
+html, body, #root { min-height: 100%; }
+html.dark body {
+  position: relative;
+  isolation: isolate;
+  background: #080a0f !important;
+  color: #f7f1e4;
+}
+html.dark body::before {
+  content: "";
+  position: fixed;
+  inset: -10px;
+  z-index: -2;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(5,7,11,.48),rgba(5,7,11,.64)), url("/balcad-window-bg.jpg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(2px);
+  transform: scale(1.025);
+}
+html.dark body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(115deg,rgba(6,8,13,.44),rgba(8,10,15,.20) 50%,rgba(6,8,13,.48));
+}
+html.dark #root, html.dark .balcad-app-shell { background: transparent !important; }
+html.dark .balcad-app-shell > div, html.dark main { background: transparent; }
+html.dark aside {
+  background: #080b12 !important;
+  border-color: rgba(212,169,74,.32) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 10px 0 34px rgba(0,0,0,.42);
+}
+html.dark header {
+  background: #090d16 !important;
+  border-color: rgba(212,169,74,.30) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.dark main .rounded-xl,
+html.dark main .rounded-2xl,
+html.dark main .rounded-3xl,
+html.dark main .rounded-\[2rem\] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.dark main .bg-\[\#111726\],
+html.dark main .bg-\[\#0E1422\],
+html.dark main .bg-\[\#121826\],
+html.dark main .bg-\[\#141C30\],
+html.dark main .bg-\[\#16213b\],
+html.dark main .bg-\[\#101728\],
+html.dark main .bg-slate-900,
+html.dark main .bg-slate-900\/80,
+html.dark main .bg-slate-900\/90 {
+  background: #111722 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.dark main .rounded-xl,
+html.dark main .rounded-2xl,
+html.dark main .rounded-3xl {
+  border-color: rgba(203,160,63,.32);
+  box-shadow: 0 12px 30px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.025);
+}
+html.dark main input, html.dark main select, html.dark main textarea {
+  background: #090e17 !important;
+  border-color: rgba(203,160,63,.32) !important;
+  color: #f8f2e6 !important;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.35) !important;
+}
+html.dark main button[class*="bg-amber-500"],
+html.dark main button[class*="from-amber-500"] {
+  background: linear-gradient(135deg,#f0d17d 0%,#d4a53e 55%,#a8791d 100%) !important;
+  color: #211806 !important;
+  border: 1px solid #f0d58b !important;
+  box-shadow: 0 7px 18px rgba(173,125,32,.24), inset 0 1px 0 rgba(255,255,255,.28);
+}
+html.dark main button[class*="bg-slate-800"],
+html.dark main button[class*="bg-slate-900"] {
+  background: #171e2b !important;
+  border: 1px solid rgba(203,160,63,.24);
+}
+html.dark main table { border-collapse: separate; border-spacing: 0 4px; }
+html.dark main thead th { background: #171d29 !important; color: #e7c879 !important; }
+html.dark main tbody tr { background: #101621 !important; }
+html.dark main tbody tr:hover { background: #1b2432 !important; }
+html.dark [role="dialog"], html.dark .fixed.inset-0 > div[class*="rounded"] {
+  background: #101722 !important;
+  border-color: rgba(215,174,84,.42) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 28px 80px rgba(0,0,0,.72) !important;
+}
+html.dark .fixed.inset-0.bg-black\/70,
+html.dark .fixed.inset-0.bg-black\/80 { backdrop-filter: blur(3px) !important; }
+
+/* Solid metallic-gold KPI tiles; never translucent */
+html.dark .balcad-kpi-card {
+  background: linear-gradient(145deg,#f1d88f 0%,#d8b15a 42%,#b8842b 100%) !important;
+  color: #241a08 !important;
+  border: 1px solid #f4dda0 !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.48) !important;
+}
+html.dark .balcad-kpi-card [class*="text-white"],
+html.dark .balcad-kpi-card [class*="text-slate-100"],
+html.dark .balcad-kpi-card [class*="text-slate-200"],
+html.dark .balcad-kpi-card [class*="text-slate-300"],
+html.dark .balcad-kpi-card [class*="text-slate-400"] {
+  color: #33250c !important;
+}
+html.dark .balcad-kpi-card [class*="text-amber-"],
+html.dark .balcad-kpi-card [class*="text-blue-"],
+html.dark .balcad-kpi-card [class*="text-purple-"],
+html.dark .balcad-kpi-card [class*="text-indigo-"],
+html.dark .balcad-kpi-card [class*="text-emerald-"],
+html.dark .balcad-kpi-card [class*="text-teal-"],
+html.dark .balcad-kpi-card [class*="text-red-"],
+html.dark .balcad-kpi-card [class*="text-cyan-"],
+html.dark .balcad-kpi-card [class*="text-sky-"] { color: #352609 !important; }
+html.dark .balcad-kpi-card [class*="bg-"][class*="/"] {
+  background: rgba(74,49,9,.12) !important;
+  border-color: rgba(74,49,9,.20) !important;
+}
+html.dark .balcad-kpi-card svg { color: #49320b !important; }
+
+/* Login keeps its original max-width and spacing; only canvas and finish change */
+html.dark body:has(.balcad-login-screen)::before {
+  background-image: linear-gradient(rgba(5,7,11,.35),rgba(5,7,11,.52)), url("/balcad-window-bg.jpg");
+  filter: blur(2px);
+}
+html.dark .balcad-login-screen { background: transparent !important; }
+html.dark .balcad-login-screen > .absolute { display: none; }
+html.dark .balcad-login-card {
+  background: #0c111b !important;
+  border: 1px solid rgba(222,181,91,.58) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 24px 70px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.035) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.dark .balcad-login-screen input {
+  background: #080d15 !important;
+  border-color: rgba(216,174,78,.32) !important;
+}
+html.dark .balcad-login-screen button[type="submit"] {
+  background: linear-gradient(135deg,#f1d17c,#d5a43a 55%,#a8791d) !important;
+  color: #211806 !important;
+  box-shadow: 0 9px 22px rgba(173,125,32,.25), inset 0 1px 0 rgba(255,255,255,.30);
+}
+@media (max-width: 640px) {
+  html.dark main { padding: 14px !important; }
+  html.dark .balcad-kpi-card { padding: 12px !important; border-radius: 16px !important; }
+}
