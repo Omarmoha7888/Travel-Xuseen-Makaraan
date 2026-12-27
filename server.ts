@@ -51,9 +51,9 @@ loadSessionsFromDisk();
 
 // EmailJS credentials and email dispatcher
 const EMAILJS_SERVICE_ID = process.env.EMAILJS_SERVICE_ID || 'service_8c1yd7g';
-const EMAILJS_TEMPLATE_ID = process.env.EMAILJS_TEMPLATE_ID || 'template_71zvwno';
-const EMAILJS_PUBLIC_KEY = process.env.EMAILJS_PUBLIC_KEY || 'rxwb4DSPIM4X_ePg1';
-const EMAILJS_PRIVATE_KEY = process.env.EMAILJS_PRIVATE_KEY || 'A6eEzggwTqWOJ8988W6Kn';
+const EMAILJS_TEMPLATE_ID = process.env.EMAILJS_TEMPLATE_ID || 'template_mw39r13';
+const EMAILJS_PUBLIC_KEY = process.env.EMAILJS_PUBLIC_KEY || 'sy5AYdkJROPHZAqmZ';
+const EMAILJS_PRIVATE_KEY = process.env.EMAILJS_PRIVATE_KEY || '8D5AiiIhA9VIaT39t0wVf';
 
 async function sendOtpViaEmailJs({
   email,
