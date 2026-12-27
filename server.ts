@@ -294,10 +294,11 @@ app.use(async (req: Request, res: Response, next: NextFunction) => {
       .catch((error: any) => {
         console.error('[CRM database] Could not commit request changes:', error);
         if (!res.headersSent) {
+          res.status(503);
           originalJson({
             error: 'Xogta lama kaydin. Fadlan dib u tijaabi; database-ku wuu is-waafajinayaa.',
             code: 'DATABASE_WRITE_FAILED',
-          }, 503);
+          });
         }
       });
     return res;
