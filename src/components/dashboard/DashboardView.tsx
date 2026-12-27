@@ -32,7 +32,6 @@ import { useToast } from '../../context/ToastContext';
 import { api } from '../../services/api';
 import { Order, Transaction, DashboardMetrics, User } from '../../types';
 import { CloseCashCounterModal } from './CloseCashCounterModal';
-import { BalcadLogo } from '../BalcadLogo';
 
 interface DashboardViewProps {
   onNavigateTab: (tab: string, filter?: string, serviceFilter?: string) => void;
@@ -302,7 +301,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. Welcome Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-r from-[#0C1220] via-[#131B30] to-[#0A0E18] p-6 md:p-8 shadow-2xl">
+      <div className="balcad-welcome-hero relative overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-r from-[#0C1220] via-[#131B30] to-[#0A0E18] p-6 md:p-8 shadow-2xl">
         <div className="absolute right-0 top-0 bottom-0 w-1/2 md:w-2/5 overflow-hidden pointer-events-none opacity-40 md:opacity-75">
           <img
             src="/src/assets/images/dashboard_flight_banner_1790674741043.jpg"
@@ -315,9 +314,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <div className="relative z-10 max-w-xl">
           <div className="flex items-center gap-3 mb-3">
-            <div className="md:hidden">
-              <BalcadLogo size="xs" />
-            </div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-semibold">
               <Plane className="w-3.5 h-3.5" />
               <span>Balcad Travel Agency • Admin CRM</span>
@@ -364,12 +360,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        <div className="absolute top-5 right-6 hidden md:flex flex-col items-end gap-1 z-20 bg-slate-950/40 p-2.5 rounded-2xl border border-amber-500/20 backdrop-blur-xs">
-          <BalcadLogo size="md" />
-          <span className="font-serif italic text-[11px] font-semibold text-amber-300/80 select-none tracking-wide">
-            "Your Journey, Our Priority"
-          </span>
-        </div>
+
       </div>
 
       {/* 2. CASH COUNTER CARD - Individual to each employee with Close Counter action */}
