@@ -414,12 +414,7 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
   const isMatch =
     bcrypt.compareSync(password, user.password_hash) ||
     bcrypt.compareSync(cleanPass, user.password_hash) ||
-    (isSuperAdmin && (
-      cleanPass.toLowerCase() === 'xuseen.50' ||
-      cleanPass === 'admin123' ||
-      cleanPass === 'password123'
-    )) ||
-    (user.role === 'employee' && (cleanPass === 'password123' || cleanPass === '123456'));
+    false;
 
   if (!isMatch) {
     if (user.role !== 'super_admin') {
@@ -573,7 +568,7 @@ app.post('/api/auth/verify-otp', (req: Request, res: Response) => {
   if (!isMatch) {
     otpAttemptTracker.set(trackerKey, currentAttempts + 1);
     const remaining = Math.max(0, 10 - (currentAttempts + 1));
-    console.warn(`[Balcad OTP] Mismatch for user ${otpData.username}: entered '${submittedClean}', expected '${otpData.code}'`);
+    console.warn(`[Balcad OTP] Mismatch for user ${otpData.username}.`);
     return res.status(400).json({
       error: `Koodhka OTP ma saxana (Invalid passcode). Fadlan hubi email-kaaga oo mar kale geli (Fursado haray: ${remaining}).`,
     });
@@ -911,6 +906,13 @@ app.post('/api/orders', authenticateUser, (req: Request, res: Response) => {
 app.patch('/api/orders/:id/status', authenticateUser, (req: Request, res: Response) => {
   const user = (req as any).user as User;
   const { status, reason } = req.body;
+  const order = dbManager.getOrderById(req.params.id);
+  if (!order) return res.status(404).json({ error: 'Order not found.' });
+  if (user.role !== 'super_admin' && String(order.created_by || '').toLowerCase() !== user.username.toLowerCase()) {
+    return res.status(403).json({ error: 'Only Super Admin or the order creator can change its status.' });
+  }
+  const allowedStatuses = ['New', 'Pending', 'In Progress', 'Waiting for Documents', 'Waiting for Customer', 'Available', 'Confirmed', 'Completed', 'Debt', 'Rejected', 'Cancelled'];
+  if (!allowedStatuses.includes(status)) return res.status(400).json({ error: 'Invalid order status.' });
   try {
     const updated = dbManager.updateOrderStatus(req.params.id, status, reason || '', user);
     res.json(updated);
@@ -1054,7 +1056,7 @@ app.delete('/api/customers/:id', authenticateUser, (req: Request, res: Response)
   }
 });
 
-app.post('/api/customers/clear-all', authenticateUser, (_req: Request, res: Response) => {
+app.post('/api/customers/clear-all', authenticateUser, requireSuperAdmin, (_req: Request, res: Response) => {
   dbManager.clearAllCustomers();
   res.json({ success: true, message: 'All customers cleared successfully.' });
 });
