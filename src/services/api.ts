@@ -1,5 +1,4 @@
 import { User, Order, Customer, Payment, Transaction, Conversation, Message, ActivityLog, DashboardMetrics, CashCounterClosure } from '../types';
-import { localCrmEngine } from './localCrmEngine';
 
 const API_BASE = '/api';
 
@@ -107,8 +106,8 @@ async function request<T>(endpoint: string, options: RequestInit = {}, retries =
           errorText.includes('Internal Server Error');
 
         if (isServerlessOrHostError) {
-          console.warn(`[Balcad CRM] Serverless endpoint ${endpoint} returned ${res.status}. Falling back to client-side storage engine.`);
-          return localCrmEngine.handle<T>(endpoint, options);
+          console.error(`[Balcad CRM] Server API ${endpoint} failed with ${res.status}. Client-side fallback is disabled to protect data integrity.`);
+          throw new Error(data.error || `Server unavailable (${res.status}). Please retry; no local copy was modified.`);
         }
 
         throw new Error(data.error || `Server error (${res.status})`);
@@ -129,17 +128,13 @@ async function request<T>(endpoint: string, options: RequestInit = {}, retries =
       }
 
       if (isNetworkError) {
-        console.warn(`[Balcad CRM] Network/Serverless connection issue for ${endpoint}. Falling back to client-side storage engine.`);
-        try {
-          return localCrmEngine.handle<T>(endpoint, options);
-        } catch (localErr: any) {
-          throw localErr;
-        }
+        console.error(`[Balcad CRM] Network/Serverless connection issue for ${endpoint}. Client-side fallback is disabled to prevent split-brain CRM data.`);
+        throw new Error('Server connection failed. Please check your connection and retry. No local data was changed.');
       }
       throw err;
     }
   }
-  return localCrmEngine.handle<T>(endpoint, options);
+  throw new Error('Server request failed. No local data was changed.');
 }
 
 export interface LoginResponse {
@@ -209,14 +204,10 @@ export const api = {
         if (data && data.user) return data;
       }
     } catch {
-      // Ignored, fallback to local below
-    }
-
-    try {
-      return localCrmEngine.handle<{ user: User | null }>('/auth/me');
-    } catch {
+      // Server is unavailable: never authenticate from browser-local data.
       return { user: null };
     }
+    return { user: null };
   },
 
   async logout(): Promise<void> {
