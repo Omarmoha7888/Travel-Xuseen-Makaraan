@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import fs from 'fs';
 import path from 'path';
+import { Pool } from 'pg';
 import { initialDatabaseSnapshot } from './initialDatabaseSnapshot';
 import {
   User,
@@ -1049,18 +1050,24 @@ export function createSeedData(): CRMDatabase {
   };
 }
 
-// In-memory persistent database singleton
-const DB_STORAGE_FILE = process.env.VERCEL
-  ? path.join('/tmp', '.crm_database.json')
-  : path.join(process.cwd(), '.crm_database.json');
+// Local development may use a JSON file. Vercel must use PostgreSQL; /tmp is ephemeral.
+const DB_STORAGE_FILE = path.join(process.cwd(), '.crm_database.json');
 
 class DatabaseManager {
   private db: CRMDatabase = structuredClone(initialDatabaseSnapshot) as unknown as CRMDatabase;
+  private pool: Pool | null = null;
+  private revision = 0;
+  private persistQueue: Promise<void> = Promise.resolve();
+  private persistenceError: Error | null = null;
+  readonly ready: Promise<void>;
 
   constructor() {
+    if (process.env.VERCEL && !process.env.DATABASE_URL) {
+      throw new Error('DATABASE_URL is required on Vercel. Configure the Neon Preview/Production connection before deploying this version.');
+    }
     let loaded = false;
-    // 1. Try primary storage file (e.g. /tmp/.crm_database.json on Vercel, or local .crm_database.json)
-    if (fs.existsSync(DB_STORAGE_FILE)) {
+    // Only local development reads the JSON file. Vercel data is loaded from PostgreSQL.
+    if (!process.env.VERCEL && fs.existsSync(DB_STORAGE_FILE)) {
       try {
         const raw = fs.readFileSync(DB_STORAGE_FILE, 'utf-8');
         const parsed = JSON.parse(raw);
@@ -1074,7 +1081,7 @@ class DatabaseManager {
     }
 
     // 2. Try root workspace file if not yet loaded
-    if (!loaded) {
+    if (!loaded && !process.env.VERCEL) {
       const rootDbFile = path.join(process.cwd(), '.crm_database.json');
       if (fs.existsSync(rootDbFile)) {
         try {
@@ -1116,7 +1123,71 @@ class DatabaseManager {
     this.cleanAndSyncCustomers();
     this.ensureOrdersModificationsHistory();
     this.ensureConversationsHealth();
-    this.saveToDisk();
+
+    this.ready = process.env.VERCEL ? this.initializePostgres() : Promise.resolve();
+    if (!process.env.VERCEL) this.saveToDisk();
+  }
+
+  private async initializePostgres(): Promise<void> {
+    const connectionString = process.env.DATABASE_URL;
+    if (!connectionString) throw new Error('DATABASE_URL is not configured.');
+    this.pool = new Pool({
+      connectionString,
+      max: 3,
+      idleTimeoutMillis: 10000,
+      connectionTimeoutMillis: 10000,
+      ssl: { rejectUnauthorized: false },
+    });
+    await this.pool.query(`
+      CREATE TABLE IF NOT EXISTS balcad_crm_state (
+        id SMALLINT PRIMARY KEY CHECK (id = 1),
+        revision BIGINT NOT NULL DEFAULT 0,
+        data JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    await this.pool.query(
+      'INSERT INTO balcad_crm_state (id, revision, data) VALUES (1, 0, $1::jsonb) ON CONFLICT (id) DO NOTHING',
+      [JSON.stringify(this.db)]
+    );
+    const result = await this.pool.query('SELECT revision, data FROM balcad_crm_state WHERE id = 1');
+    if (!result.rows[0]) throw new Error('PostgreSQL CRM state row could not be initialized.');
+    this.revision = Number(result.rows[0].revision);
+    this.db = result.rows[0].data as CRMDatabase;
+    if (!this.db.cash_closures) this.db.cash_closures = [];
+    this.cleanAndSyncCustomers();
+    this.ensureOrdersModificationsHistory();
+    this.ensureConversationsHealth();
+    await this.persistCurrentState();
+  }
+
+  private async persistCurrentState(): Promise<void> {
+    if (!this.pool) return;
+    const snapshot = JSON.stringify(this.db);
+    const result = await this.pool.query(
+      'UPDATE balcad_crm_state SET data = $1::jsonb, revision = revision + 1, updated_at = NOW() WHERE id = 1 AND revision = $2 RETURNING revision',
+      [snapshot, this.revision]
+    );
+    if (result.rowCount === 1) {
+      this.revision = Number(result.rows[0].revision);
+      this.persistenceError = null;
+      return;
+    }
+    const current = await this.pool.query('SELECT revision, data FROM balcad_crm_state WHERE id = 1');
+    if (current.rows[0]) {
+      this.revision = Number(current.rows[0].revision);
+      this.db = current.rows[0].data as CRMDatabase;
+    }
+    throw new Error('CRM data changed in another server instance. The latest database state was reloaded; please retry your action.');
+  }
+
+  async flush(): Promise<void> {
+    await this.persistQueue;
+    if (this.persistenceError) {
+      const error = this.persistenceError;
+      this.persistenceError = null;
+      throw error;
+    }
   }
 
   ensureConversationsHealth() {
@@ -1290,12 +1361,28 @@ class DatabaseManager {
     }
   }
 
-  saveToDisk() {
-    try {
-      fs.writeFileSync(DB_STORAGE_FILE, JSON.stringify(this.db, null, 2), 'utf-8');
-    } catch (e) {
-      console.warn('Could not save database to disk:', e);
+  saveToDisk(): Promise<void> {
+    if (!process.env.VERCEL) {
+      try {
+        fs.writeFileSync(DB_STORAGE_FILE, JSON.stringify(this.db, null, 2), 'utf-8');
+        return Promise.resolve();
+      } catch (e) {
+        console.warn('Could not save database to disk:', e);
+        return Promise.reject(e);
+      }
     }
+    if (!this.pool) {
+      return this.ready.then(() => this.saveToDisk());
+    }
+    this.persistQueue = this.persistQueue.catch(() => undefined).then(async () => {
+      try {
+        await this.persistCurrentState();
+      } catch (error) {
+        this.persistenceError = error instanceof Error ? error : new Error(String(error));
+        throw this.persistenceError;
+      }
+    });
+    return this.persistQueue;
   }
 
   getDb(): CRMDatabase {
