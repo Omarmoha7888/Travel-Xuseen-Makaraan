@@ -13,18 +13,19 @@
 }
 
 
-/* BALCAD CRM — fixed black and metallic-gold design */
+
+/* BALCAD — soft translucent gold over the supplied travel photograph */
 :root {
   --balcad-gold: #d9ad4b;
   --balcad-gold-light: #f1d88f;
   --balcad-gold-deep: #966819;
   --balcad-ink: #080b12;
-  --balcad-panel: #111722;
-  --balcad-line: rgba(210,169,78,.30);
+  --balcad-panel: rgba(112, 79, 28, .38);
+  --balcad-line: rgba(239, 204, 128, .34);
 }
+html, body, #root { min-height: 100%; }
 html { color-scheme: dark; }
 html.dark { color-scheme: dark; }
-html, body, #root { min-height: 100%; }
 html.dark body {
   position: relative;
   isolation: isolate;
@@ -34,14 +35,14 @@ html.dark body {
 html.dark body::before {
   content: "";
   position: fixed;
-  inset: -10px;
+  inset: -12px;
   z-index: -2;
   pointer-events: none;
-  background-image: linear-gradient(rgba(5,7,11,.48),rgba(5,7,11,.64)), url("/balcad-window-bg.jpg");
+  background-image: url("/Background.png");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  filter: blur(2px);
+  filter: blur(3px);
   transform: scale(1.025);
 }
 html.dark body::after {
@@ -50,49 +51,93 @@ html.dark body::after {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(115deg,rgba(6,8,13,.44),rgba(8,10,15,.20) 50%,rgba(6,8,13,.48));
+  background: linear-gradient(115deg,rgba(8,7,6,.30),rgba(13,10,7,.12) 48%,rgba(8,7,6,.34));
 }
 html.dark #root, html.dark .balcad-app-shell { background: transparent !important; }
-html.dark .balcad-app-shell > div, html.dark main { background: transparent; }
+html.dark .balcad-app-shell > div { background: transparent; }
+
+/* Large translucent gold workspace sheet between the wallpaper and page cards */
+html.dark main {
+  background: rgba(116, 83, 35, .22) !important;
+  border: 1px solid rgba(240, 207, 137, .23);
+  border-radius: 26px;
+  margin: 16px 18px;
+  padding: 22px !important;
+  box-shadow: 0 18px 55px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,240,200,.10);
+  backdrop-filter: blur(9px) saturate(112%);
+  -webkit-backdrop-filter: blur(9px) saturate(112%);
+}
 html.dark aside {
-  background: #080b12 !important;
-  border-color: rgba(212,169,74,.32) !important;
+  background: rgba(8,11,18,.96) !important;
+  border-color: rgba(212,169,74,.34) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: 10px 0 34px rgba(0,0,0,.42);
 }
 html.dark header {
-  background: #090d16 !important;
+  background: rgba(9,13,22,.94) !important;
   border-color: rgba(212,169,74,.30) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
 }
-html.dark main .rounded-xl,
-html.dark main .rounded-2xl,
-html.dark main .rounded-3xl {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-color: rgba(203,160,63,.32);
-  box-shadow: 0 12px 30px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.025);
+
+/* Gold-tinted translucent information cards: charts, orders, staff and finance */
+html.dark main div[class*="rounded-xl"],
+html.dark main div[class*="rounded-2xl"],
+html.dark main div[class*="rounded-3xl"],
+html.dark main section[class*="rounded-xl"],
+html.dark main section[class*="rounded-2xl"],
+html.dark main section[class*="rounded-3xl"] {
+  background-color: rgba(143, 104, 43, .30);
+  border-color: rgba(238, 199, 115, .34) !important;
+  box-shadow: 0 9px 26px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,238,190,.10);
+  backdrop-filter: blur(7px) saturate(115%);
+  -webkit-backdrop-filter: blur(7px) saturate(115%);
 }
-html.dark main [class~="bg-[#111726]"],
-html.dark main [class~="bg-[#0E1422]"],
-html.dark main [class~="bg-[#121826]"],
-html.dark main [class~="bg-[#141C30]"],
-html.dark main [class~="bg-[#16213b]"],
-html.dark main [class~="bg-[#101728]"],
-html.dark main [class~="bg-slate-900"],
-html.dark main [class~="bg-slate-900/80"],
-html.dark main [class~="bg-slate-900/90"] {
-  background: #111722 !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+/* Preserve the intended gold wash on KPI cards, without making them solid */
+html.dark main .balcad-kpi-card {
+  background: linear-gradient(135deg,rgba(245,215,151,.72),rgba(197,145,62,.57)) !important;
+  color: #2a1c08 !important;
+  border: 1px solid rgba(255,229,168,.72) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.38) !important;
+  backdrop-filter: blur(5px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(5px) saturate(120%) !important;
 }
+html.dark main .balcad-kpi-card [class*="text-white"],
+html.dark main .balcad-kpi-card [class*="text-slate-100"],
+html.dark main .balcad-kpi-card [class*="text-slate-200"],
+html.dark main .balcad-kpi-card [class*="text-slate-300"],
+html.dark main .balcad-kpi-card [class*="text-slate-400"],
+html.dark main .balcad-kpi-card [class*="text-amber-"],
+html.dark main .balcad-kpi-card [class*="text-blue-"],
+html.dark main .balcad-kpi-card [class*="text-purple-"],
+html.dark main .balcad-kpi-card [class*="text-indigo-"],
+html.dark main .balcad-kpi-card [class*="text-emerald-"],
+html.dark main .balcad-kpi-card [class*="text-teal-"],
+html.dark main .balcad-kpi-card [class*="text-red-"],
+html.dark main .balcad-kpi-card [class*="text-cyan-"],
+html.dark main .balcad-kpi-card [class*="text-sky-"] { color: #38280f !important; }
+html.dark main .balcad-kpi-card svg { color: #654714 !important; }
+
+/* The welcome banner uses the same soft translucent-gold treatment */
+html.dark main .balcad-welcome-hero {
+  background: linear-gradient(110deg,rgba(111,78,31,.60),rgba(159,116,49,.36),rgba(79,57,27,.42)) !important;
+  border-color: rgba(246,211,139,.48) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,238,190,.12);
+  backdrop-filter: blur(8px) saturate(115%);
+  -webkit-backdrop-filter: blur(8px) saturate(115%);
+}
+
+/* Data tables and input controls stay readable over the wallpaper */
+html.dark main table { border-collapse: separate; border-spacing: 0 4px; }
+html.dark main thead th { background: rgba(93,66,28,.82) !important; color: #f5d992 !important; }
+html.dark main tbody tr { background: rgba(48,38,24,.54) !important; }
+html.dark main tbody tr:hover { background: rgba(130,94,40,.55) !important; }
 html.dark main input, html.dark main select, html.dark main textarea {
-  background: #090e17 !important;
-  border-color: rgba(203,160,63,.32) !important;
-  color: #f8f2e6 !important;
-  box-shadow: inset 0 1px 3px rgba(0,0,0,.35) !important;
+  background: rgba(15,17,21,.82) !important;
+  border-color: rgba(220,179,91,.38) !important;
+  color: #fff8e9 !important;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.30) !important;
 }
 html.dark main button[class*="bg-amber-500"],
 html.dark main button[class*="from-amber-500"] {
@@ -103,66 +148,35 @@ html.dark main button[class*="from-amber-500"] {
 }
 html.dark main button[class*="bg-slate-800"],
 html.dark main button[class*="bg-slate-900"] {
-  background: #171e2b !important;
-  border: 1px solid rgba(203,160,63,.24);
+  background: rgba(25,28,33,.78) !important;
+  border: 1px solid rgba(203,160,63,.28);
 }
-html.dark main table { border-collapse: separate; border-spacing: 0 4px; }
-html.dark main thead th { background: #171d29 !important; color: #e7c879 !important; }
-html.dark main tbody tr { background: #101621 !important; }
-html.dark main tbody tr:hover { background: #1b2432 !important; }
 html.dark [role="dialog"], html.dark .fixed.inset-0 > div[class*="rounded"] {
-  background: #101722 !important;
-  border-color: rgba(215,174,84,.42) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  background: rgba(30,25,17,.96) !important;
+  border-color: rgba(215,174,84,.46) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
   box-shadow: 0 28px 80px rgba(0,0,0,.72) !important;
 }
 html.dark .fixed.inset-0[class*="bg-black"] { backdrop-filter: blur(3px) !important; }
 
-/* Solid metallic-gold KPI tiles; never translucent */
-html.dark .balcad-kpi-card {
-  background: linear-gradient(145deg,#f1d88f 0%,#d8b15a 42%,#b8842b 100%) !important;
-  color: #241a08 !important;
-  border: 1px solid #f4dda0 !important;
-  box-shadow: 0 10px 26px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.48) !important;
-}
-html.dark .balcad-kpi-card [class*="text-white"],
-html.dark .balcad-kpi-card [class*="text-slate-100"],
-html.dark .balcad-kpi-card [class*="text-slate-200"],
-html.dark .balcad-kpi-card [class*="text-slate-300"],
-html.dark .balcad-kpi-card [class*="text-slate-400"] { color: #33250c !important; }
-html.dark .balcad-kpi-card [class*="text-amber-"],
-html.dark .balcad-kpi-card [class*="text-blue-"],
-html.dark .balcad-kpi-card [class*="text-purple-"],
-html.dark .balcad-kpi-card [class*="text-indigo-"],
-html.dark .balcad-kpi-card [class*="text-emerald-"],
-html.dark .balcad-kpi-card [class*="text-teal-"],
-html.dark .balcad-kpi-card [class*="text-red-"],
-html.dark .balcad-kpi-card [class*="text-cyan-"],
-html.dark .balcad-kpi-card [class*="text-sky-"] { color: #352609 !important; }
-html.dark .balcad-kpi-card [class*="bg-"][class*="/"] {
-  background: rgba(74,49,9,.12) !important;
-  border-color: rgba(74,49,9,.20) !important;
-}
-html.dark .balcad-kpi-card svg { color: #49320b !important; }
-
-/* Login keeps its original max-width and spacing */
+/* Login card retains its original dimensions; only the surrounding finish changes */
 html.dark body:has(.balcad-login-screen)::before {
-  background-image: linear-gradient(rgba(5,7,11,.35),rgba(5,7,11,.52)), url("/balcad-window-bg.jpg");
-  filter: blur(2px);
+  background-image: url("/Background.png");
+  filter: blur(3px);
 }
 html.dark .balcad-login-screen { background: transparent !important; }
 html.dark .balcad-login-screen > .absolute { display: none; }
 html.dark .balcad-login-card {
-  background: #0c111b !important;
+  background: rgba(20,16,11,.90) !important;
   border: 1px solid rgba(222,181,91,.58) !important;
   border-radius: 24px !important;
   box-shadow: 0 24px 70px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.035) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
 }
 html.dark .balcad-login-screen input {
-  background: #080d15 !important;
+  background: rgba(8,13,21,.86) !important;
   border-color: rgba(216,174,78,.32) !important;
 }
 html.dark .balcad-login-screen button[type="submit"] {
@@ -174,9 +188,9 @@ button, a, input, select, textarea { transition-property: color, background-colo
 :focus-visible { outline: 2px solid rgba(217,165,20,.7); outline-offset: 2px; }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(217,165,20,.32); border-radius: 9999px; }
+::-webkit-scrollbar-thumb { background: rgba(217,165,20,.40); border-radius: 9999px; }
 @media (max-width: 640px) {
-  html.dark main { padding: 14px !important; }
-  html.dark .balcad-kpi-card { padding: 12px !important; border-radius: 16px !important; }
+  html.dark main { margin: 8px !important; padding: 13px !important; border-radius: 18px; }
+  html.dark main .balcad-kpi-card { padding: 12px !important; border-radius: 16px !important; }
   html.dark header { padding-left: 12px; padding-right: 12px; }
 }
