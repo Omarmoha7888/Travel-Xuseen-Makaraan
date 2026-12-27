@@ -17,7 +17,8 @@ interface SessionData {
 const SESSIONS_FILE = process.env.VERCEL
   ? path.join('/tmp', '.sessions_cache.json')
   : path.join(process.cwd(), '.sessions_cache.json');
-const HMAC_SECRET = process.env.SESSION_SECRET || 'balcad-crm-secure-session-key-2026';
+const HMAC_SECRET = process.env.SESSION_SECRET;
+if (!HMAC_SECRET || HMAC_SECRET.length < 32) throw new Error('SESSION_SECRET must be configured as a random secret of at least 32 characters.');
 
 const sessions: Map<string, SessionData> = new Map();
 
@@ -50,10 +51,10 @@ function saveSessionsToDisk() {
 loadSessionsFromDisk();
 
 // EmailJS credentials and email dispatcher
-const EMAILJS_SERVICE_ID = process.env.EMAILJS_SERVICE_ID || 'service_8c1yd7g';
-const EMAILJS_TEMPLATE_ID = process.env.EMAILJS_TEMPLATE_ID || 'template_71zvwno';
-const EMAILJS_PUBLIC_KEY = process.env.EMAILJS_PUBLIC_KEY || 'rxwb4DSPIM4X_ePg1';
-const EMAILJS_PRIVATE_KEY = process.env.EMAILJS_PRIVATE_KEY || 'A6eEzggwTqWOJ8988W6Kn';
+const EMAILJS_SERVICE_ID = process.env.EMAILJS_SERVICE_ID || '';
+const EMAILJS_TEMPLATE_ID = process.env.EMAILJS_TEMPLATE_ID || '';
+const EMAILJS_PUBLIC_KEY = process.env.EMAILJS_PUBLIC_KEY || '';
+const EMAILJS_PRIVATE_KEY = process.env.EMAILJS_PRIVATE_KEY || '';
 
 async function sendOtpViaEmailJs({
   email,
@@ -67,6 +68,9 @@ async function sendOtpViaEmailJs({
   origin?: string;
 }): Promise<{ success: boolean; error?: string }> {
   try {
+    if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY || !EMAILJS_PRIVATE_KEY) {
+      return { success: false, error: 'Email verification is not configured. Rotate the exposed EmailJS credentials and set server environment variables.' };
+    }
     const originHeader = origin || 'https://balcadtravel.vercel.app';
     const payload = {
       service_id: EMAILJS_SERVICE_ID,
@@ -128,15 +132,12 @@ interface OtpSessionData {
   userId: string;
   username: string;
   email: string;
-  code: string;
-  codes?: string[];
-  codeHash: string;
   expiresAt: number;
 }
 
 function createSignedOtpToken(data: OtpSessionData): string {
   const randomSuffix = crypto.randomBytes(6).toString('hex');
-  const payloadStr = JSON.stringify({ ...data, rnd: randomSuffix });
+  const payloadStr = JSON.stringify({ userId: data.userId, username: data.username, email: data.email, expiresAt: data.expiresAt, rnd: randomSuffix });
   const b64 = Buffer.from(payloadStr).toString('base64url');
   // Dot delimiter prevents base64url underscore collisions
   const sig = crypto.createHmac('sha256', HMAC_SECRET).update(`otp.${b64}`).digest('hex');
@@ -414,12 +415,7 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
   const isMatch =
     bcrypt.compareSync(password, user.password_hash) ||
     bcrypt.compareSync(cleanPass, user.password_hash) ||
-    (isSuperAdmin && (
-      cleanPass.toLowerCase() === 'xuseen.50' ||
-      cleanPass === 'admin123' ||
-      cleanPass === 'password123'
-    )) ||
-    (user.role === 'employee' && (cleanPass === 'password123' || cleanPass === '123456'));
+    false;
 
   if (!isMatch) {
     if (user.role !== 'super_admin') {
@@ -459,7 +455,6 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
     (user.profile?.email || '').trim() ||
     (user.role === 'super_admin' ? 'xuseen0250@gmail.com' : 'cumartaakuur7888@gmail.com');
 
-  const codeHash = crypto.createHash('sha256').update(otpCode).digest('hex');
   const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
 
   // Register in active OTPs
@@ -470,9 +465,6 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
     userId: user.id,
     username: user.username,
     email: targetEmail,
-    code: otpCode,
-    codes: validCodes,
-    codeHash,
     expiresAt,
   });
 
@@ -481,7 +473,6 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
 
   // Dispatch OTP email through EmailJS and stop login if delivery fails.
   const emailResult = await sendOtpViaEmailJs({
-    email: targetEmail,
     fullName: user.profile?.full_name || user.username,
     otpCode,
     origin: (req.headers.origin as string) || 'https://balcadtravel.vercel.app',
@@ -559,21 +550,16 @@ app.post('/api/auth/verify-otp', (req: Request, res: Response) => {
     });
   }
 
-  const submittedHash = crypto.createHash('sha256').update(submittedClean).digest('hex');
   const userActive = activeOtpsByUserId.get(otpData.userId);
   const activeCodes = (userActive && userActive.expiresAt > Date.now()) ? userActive.codes : [];
 
   // Match against: direct code, token codes list, active user codes registry, or SHA-256 hash
-  const isMatch =
-    submittedClean === otpData.code ||
-    (otpData.codes && otpData.codes.includes(submittedClean)) ||
-    activeCodes.includes(submittedClean) ||
-    submittedHash === otpData.codeHash;
+  const isMatch = activeCodes.includes(submittedClean);
 
   if (!isMatch) {
     otpAttemptTracker.set(trackerKey, currentAttempts + 1);
     const remaining = Math.max(0, 10 - (currentAttempts + 1));
-    console.warn(`[Balcad OTP] Mismatch for user ${otpData.username}: entered '${submittedClean}', expected '${otpData.code}'`);
+    console.warn(`[Balcad OTP] Mismatch for user ${otpData.username}.`);
     return res.status(400).json({
       error: `Koodhka OTP ma saxana (Invalid passcode). Fadlan hubi email-kaaga oo mar kale geli (Fursado haray: ${remaining}).`,
     });
@@ -663,7 +649,6 @@ app.post('/api/auth/resend-otp', async (req: Request, res: Response) => {
     (user.profile?.email || '').trim() ||
     (user.role === 'super_admin' ? 'xuseen0250@gmail.com' : 'cumartaakuur7888@gmail.com');
 
-  const codeHash = crypto.createHash('sha256').update(newOtpCode).digest('hex');
   const expiresAt = Date.now() + 10 * 60 * 1000;
 
   // Keep previous active codes tolerant so user isn't rejected if previous email arrived late
@@ -676,9 +661,6 @@ app.post('/api/auth/resend-otp', async (req: Request, res: Response) => {
     userId: user.id,
     username: user.username,
     email: targetEmail,
-    code: newOtpCode,
-    codes: validCodes,
-    codeHash,
     expiresAt,
   });
 
@@ -911,6 +893,13 @@ app.post('/api/orders', authenticateUser, (req: Request, res: Response) => {
 app.patch('/api/orders/:id/status', authenticateUser, (req: Request, res: Response) => {
   const user = (req as any).user as User;
   const { status, reason } = req.body;
+  const order = dbManager.getOrderById(req.params.id);
+  if (!order) return res.status(404).json({ error: 'Order not found.' });
+  if (user.role !== 'super_admin' && String(order.created_by || '').toLowerCase() !== user.username.toLowerCase()) {
+    return res.status(403).json({ error: 'Only Super Admin or the order creator can change its status.' });
+  }
+  const allowedStatuses = ['New', 'Pending', 'In Progress', 'Waiting for Documents', 'Waiting for Customer', 'Available', 'Confirmed', 'Completed', 'Debt', 'Rejected', 'Cancelled'];
+  if (!allowedStatuses.includes(status)) return res.status(400).json({ error: 'Invalid order status.' });
   try {
     const updated = dbManager.updateOrderStatus(req.params.id, status, reason || '', user);
     res.json(updated);
@@ -1054,7 +1043,7 @@ app.delete('/api/customers/:id', authenticateUser, (req: Request, res: Response)
   }
 });
 
-app.post('/api/customers/clear-all', authenticateUser, (_req: Request, res: Response) => {
+app.post('/api/customers/clear-all', authenticateUser, requireSuperAdmin, (_req: Request, res: Response) => {
   dbManager.clearAllCustomers();
   res.json({ success: true, message: 'All customers cleared successfully.' });
 });

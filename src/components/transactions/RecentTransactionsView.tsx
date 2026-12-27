@@ -30,6 +30,7 @@ export const RecentTransactionsView: React.FC = () => {
   const { showToast } = useToast();
 
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [staffOptions, setStaffOptions] = useState<{ username: string; fullName: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('All');
@@ -45,6 +46,22 @@ export const RecentTransactionsView: React.FC = () => {
   useEffect(() => {
     loadTransactions();
   }, [typeFilter, staffFilter]);
+
+  useEffect(() => {
+    if (!isSuperAdmin) return;
+    let active = true;
+    api.getEmployees().then((employees) => {
+      if (!active) return;
+      setStaffOptions(employees
+        .filter((employee: any) => employee?.username)
+        .map((employee: any) => ({
+          username: employee.username,
+          fullName: employee.profile?.full_name || employee.full_name || employee.username,
+        }))
+        .sort((a, b) => a.username.localeCompare(b.username)));
+    }).catch((error) => console.warn('Could not load staff transaction filters:', error));
+    return () => { active = false; };
+  }, [isSuperAdmin]);
 
   const loadTransactions = async () => {
     setLoading(true);
@@ -213,11 +230,11 @@ export const RecentTransactionsView: React.FC = () => {
                 className="px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500 font-mono cursor-pointer w-full sm:w-auto"
               >
                 <option value="All">Dhamaan Shaqaalaha (All Staff)</option>
-                <option value="blc00001">@blc00001 (Super Admin)</option>
-                <option value="blc00002">@blc00002 (Cumar Taakuur)</option>
-                <option value="mohamed">@mohamed (Mohamed)</option>
-                <option value="sarah">@sarah (Sarah)</option>
-                <option value="ali">@ali (Ali)</option>
+                {staffOptions.map((staff) => (
+                  <option key={staff.username} value={staff.username}>
+                    @{staff.username} ({staff.fullName})
+                  </option>
+                ))}
               </select>
             </div>
           ) : (
