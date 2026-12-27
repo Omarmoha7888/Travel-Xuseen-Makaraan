@@ -194,3 +194,80 @@ button, a, input, select, textarea { transition-property: color, background-colo
   html.dark main .balcad-kpi-card { padding: 12px !important; border-radius: 16px !important; }
   html.dark header { padding-left: 12px; padding-right: 12px; }
 }
+
+
+/* BALCAD refinement: pale-gold chrome + solid rounded gold KPI cards */
+html.dark header {
+  background: linear-gradient(110deg, #f4e5b8 0%, #ead49a 52%, #f6e9c6 100%) !important;
+  border: 1px solid rgba(139, 99, 27, .30) !important;
+  color: #241a08 !important;
+  box-shadow: 0 8px 26px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.72) !important;
+  backdrop-filter: blur(14px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(115%) !important;
+}
+html.dark header input {
+  background: rgba(255,250,235,.78) !important;
+  color: #241a08 !important;
+  border-color: rgba(129,91,23,.28) !important;
+}
+html.dark header input::placeholder { color: #75613a !important; }
+html.dark header button,
+html.dark header button svg,
+html.dark header > div svg { color: #493514 !important; }
+html.dark header button:hover { background: rgba(133,95,28,.12) !important; }
+html.dark header .bg-gradient-to-tr { background: linear-gradient(135deg,#9b6b16,#f1d78f) !important; }
+html.dark header .bg-gradient-to-tr > div { background: #f7e9c2 !important; color: #39280d !important; }
+
+/* Sidebar matches the same pale-gold surface; keep menus and labels legible */
+html.dark aside {
+  background: linear-gradient(180deg,#f3e4b9 0%,#e8d29a 55%,#f2e3b8 100%) !important;
+  border-color: rgba(125,88,22,.30) !important;
+  color: #30230d !important;
+  box-shadow: 10px 0 32px rgba(0,0,0,.28), inset -1px 0 0 rgba(255,255,255,.35) !important;
+}
+html.dark aside > div:first-child {
+  background: linear-gradient(180deg,rgba(255,250,232,.55),rgba(224,197,135,.20)) !important;
+  border-color: rgba(125,88,22,.22) !important;
+}
+html.dark aside .text-slate-500,
+html.dark aside .text-slate-400,
+html.dark aside .text-slate-300,
+html.dark aside .text-white { color: #493718 !important; }
+html.dark aside button { color: #493718 !important; }
+html.dark aside button:hover { background: rgba(128,91,27,.12) !important; color: #241807 !important; }
+html.dark aside button[class*="from-amber-500"] {
+  background: linear-gradient(110deg,#d9b45e,#f4e1aa) !important;
+  color: #2a1c08 !important;
+  border-color: #a77a28 !important;
+  box-shadow: 0 5px 14px rgba(91,62,12,.14) !important;
+}
+html.dark aside button svg { color: #75551c !important; }
+html.dark aside .bg-slate-900\/60,
+html.dark aside .bg-\[\#070A11\] {
+  background: rgba(255,249,230,.48) !important;
+  border-color: rgba(126,91,29,.22) !important;
+}
+
+/* Dashboard metric cards: genuine warm gold, rounded like physical cards */
+html.dark main .balcad-kpi-card {
+  background: linear-gradient(145deg,#f7e8b8 0%,#e9c96f 48%,#d9ad4b 100%) !important;
+  color: #241a08 !important;
+  border: 1px solid rgba(255,246,214,.92) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 13px 28px rgba(0,0,0,.24), inset 0 2px 0 rgba(255,255,255,.58), inset 0 -2px 0 rgba(125,83,12,.12) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: hidden;
+}
+html.dark main .balcad-kpi-card,
+html.dark main .balcad-kpi-card * { color: #302108 !important; }
+html.dark main .balcad-kpi-card svg { color: #765316 !important; }
+html.dark main .balcad-kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 17px 32px rgba(0,0,0,.28), inset 0 2px 0 rgba(255,255,255,.65) !important;
+}
+@media (max-width: 640px) {
+  html.dark header { min-height: 60px; }
+  html.dark aside { box-shadow: 8px 0 26px rgba(0,0,0,.30) !important; }
+  html.dark main .balcad-kpi-card { border-radius: 20px !important; }
+}
