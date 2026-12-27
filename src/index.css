@@ -88,7 +88,7 @@ html.dark main div[class*="rounded-3xl"],
 html.dark main section[class*="rounded-xl"],
 html.dark main section[class*="rounded-2xl"],
 html.dark main section[class*="rounded-3xl"] {
-  background-color: rgba(143, 104, 43, .30);
+  background: linear-gradient(135deg,rgba(218,181,112,.30),rgba(116,79,32,.38)) !important;
   border-color: rgba(238, 199, 115, .34) !important;
   box-shadow: 0 9px 26px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,238,190,.10);
   backdrop-filter: blur(7px) saturate(115%);
