@@ -17,7 +17,8 @@ interface SessionData {
 const SESSIONS_FILE = process.env.VERCEL
   ? path.join('/tmp', '.sessions_cache.json')
   : path.join(process.cwd(), '.sessions_cache.json');
-const HMAC_SECRET = process.env.SESSION_SECRET || 'balcad-crm-secure-session-key-2026';
+const HMAC_SECRET = process.env.SESSION_SECRET;
+if (!HMAC_SECRET || HMAC_SECRET.length < 32) throw new Error('SESSION_SECRET must be configured as a random secret of at least 32 characters.');
 
 const sessions: Map<string, SessionData> = new Map();
 
@@ -50,10 +51,10 @@ function saveSessionsToDisk() {
 loadSessionsFromDisk();
 
 // EmailJS credentials and email dispatcher
-const EMAILJS_SERVICE_ID = process.env.EMAILJS_SERVICE_ID || 'service_8c1yd7g';
-const EMAILJS_TEMPLATE_ID = process.env.EMAILJS_TEMPLATE_ID || 'template_71zvwno';
-const EMAILJS_PUBLIC_KEY = process.env.EMAILJS_PUBLIC_KEY || 'rxwb4DSPIM4X_ePg1';
-const EMAILJS_PRIVATE_KEY = process.env.EMAILJS_PRIVATE_KEY || 'A6eEzggwTqWOJ8988W6Kn';
+const EMAILJS_SERVICE_ID = process.env.EMAILJS_SERVICE_ID || '';
+const EMAILJS_TEMPLATE_ID = process.env.EMAILJS_TEMPLATE_ID || '';
+const EMAILJS_PUBLIC_KEY = process.env.EMAILJS_PUBLIC_KEY || '';
+const EMAILJS_PRIVATE_KEY = process.env.EMAILJS_PRIVATE_KEY || '';
 
 async function sendOtpViaEmailJs({
   email,
@@ -67,6 +68,9 @@ async function sendOtpViaEmailJs({
   origin?: string;
 }): Promise<{ success: boolean; error?: string }> {
   try {
+    if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY || !EMAILJS_PRIVATE_KEY) {
+      return { success: false, error: 'Email verification is not configured. Rotate the exposed EmailJS credentials and set server environment variables.' };
+    }
     const originHeader = origin || 'https://balcadtravel.vercel.app';
     const payload = {
       service_id: EMAILJS_SERVICE_ID,
@@ -136,7 +140,7 @@ interface OtpSessionData {
 
 function createSignedOtpToken(data: OtpSessionData): string {
   const randomSuffix = crypto.randomBytes(6).toString('hex');
-  const payloadStr = JSON.stringify({ ...data, rnd: randomSuffix });
+  const payloadStr = JSON.stringify({ userId: data.userId, username: data.username, email: data.email, expiresAt: data.expiresAt, rnd: randomSuffix });
   const b64 = Buffer.from(payloadStr).toString('base64url');
   // Dot delimiter prevents base64url underscore collisions
   const sig = crypto.createHmac('sha256', HMAC_SECRET).update(`otp.${b64}`).digest('hex');
@@ -476,7 +480,6 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
 
   // Dispatch OTP email through EmailJS and stop login if delivery fails.
   const emailResult = await sendOtpViaEmailJs({
-    email: targetEmail,
     fullName: user.profile?.full_name || user.username,
     otpCode,
     origin: (req.headers.origin as string) || 'https://balcadtravel.vercel.app',
@@ -559,11 +562,7 @@ app.post('/api/auth/verify-otp', (req: Request, res: Response) => {
   const activeCodes = (userActive && userActive.expiresAt > Date.now()) ? userActive.codes : [];
 
   // Match against: direct code, token codes list, active user codes registry, or SHA-256 hash
-  const isMatch =
-    submittedClean === otpData.code ||
-    (otpData.codes && otpData.codes.includes(submittedClean)) ||
-    activeCodes.includes(submittedClean) ||
-    submittedHash === otpData.codeHash;
+  const isMatch = activeCodes.includes(submittedClean);
 
   if (!isMatch) {
     otpAttemptTracker.set(trackerKey, currentAttempts + 1);
