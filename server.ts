@@ -448,7 +448,7 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
   loginAttempts.delete(cleanUsername);
 
   // Generate 6-digit numeric OTP code
-  const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+  const otpCode = crypto.randomInt(100000, 1000000).toString();
 
   // Resolve destination email (Admin and Staff both receive OTP via EmailJS)
   const targetEmail =
@@ -473,6 +473,7 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
 
   // Dispatch OTP email through EmailJS and stop login if delivery fails.
   const emailResult = await sendOtpViaEmailJs({
+    email: targetEmail,
     fullName: user.profile?.full_name || user.username,
     otpCode,
     origin: (req.headers.origin as string) || 'https://balcadtravel.vercel.app',
@@ -644,7 +645,7 @@ app.post('/api/auth/resend-otp', async (req: Request, res: Response) => {
   }
 
   // Generate new 6-digit OTP code
-  const newOtpCode = Math.floor(100000 + Math.random() * 900000).toString();
+  const newOtpCode = crypto.randomInt(100000, 1000000).toString();
   const targetEmail =
     (user.profile?.email || '').trim() ||
     (user.role === 'super_admin' ? 'xuseen0250@gmail.com' : 'cumartaakuur7888@gmail.com');
