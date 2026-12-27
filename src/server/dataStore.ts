@@ -1095,13 +1095,17 @@ class DatabaseManager {
       this.db = structuredClone(initialDatabaseSnapshot) as unknown as CRMDatabase;
     }
 
-    // Ensure super admin blc00001 credentials and name are present
+    // Ensure the seeded Super Admin can sign in on a fresh instance.
+    // Never overwrite credentials when an existing database file was loaded.
     const admin = this.db.users.find((u) => u.role === 'super_admin');
     if (admin) {
       if (admin.username !== 'blc00001') {
         admin.username = 'blc00001';
         admin.profile.full_name = 'Hussein Mohamud Ali';
+      }
+      if (!loaded) {
         admin.password_hash = bcrypt.hashSync('xuseen.50', 10);
+        admin.failed_login_attempts = 0;
       }
     }
 
