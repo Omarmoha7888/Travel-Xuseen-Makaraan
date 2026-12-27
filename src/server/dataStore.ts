@@ -2156,6 +2156,8 @@ class DatabaseManager {
       order.total_price += Number(adjustment.adjustment_amount);
       order.outstanding_debt = Math.max(0, order.total_price - order.amount_paid);
     }
+    // Keep the AR inclusion flag consistent with the recalculated balance.
+    order.payment_type = order.outstanding_debt > 0 ? 'Debt' : 'Paid';
     order.updated_at = new Date().toISOString();
 
     const adjId = `adj-${Date.now()}`;
