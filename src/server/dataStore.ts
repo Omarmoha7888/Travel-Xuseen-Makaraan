@@ -1829,7 +1829,9 @@ class DatabaseManager {
         currency: order.currency,
         payment_method: 'Cash',
         payment_note: `Debt settled automatically when @${user.username} changed status to ${newStatus}`,
-        received_by: user.username,
+        // Credit the employee responsible for the order, not an administrator
+        // who merely changed its status. This keeps the receipt in the right cash counter.
+        received_by: order.assigned_staff || order.created_by,
         payment_date: now.split('T')[0],
         created_at: now,
       });
