@@ -275,6 +275,36 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
+// Wait for the durable database before serving any API request, and do not
+// acknowledge writes until the PostgreSQL snapshot has been committed.
+app.use(async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await dbManager.ready;
+  } catch (error) {
+    console.error('[CRM database] Initialization failed:', error);
+    return res.status(503).json({
+      error: 'CRM database is unavailable. Check the DATABASE_URL configuration.',
+    });
+  }
+
+  const originalJson = res.json.bind(res);
+  (res as any).json = (body: any) => {
+    dbManager.flush()
+      .then(() => originalJson(body))
+      .catch((error: any) => {
+        console.error('[CRM database] Could not commit request changes:', error);
+        if (!res.headersSent) {
+          originalJson({
+            error: 'Xogta lama kaydin. Fadlan dib u tijaabi; database-ku wuu is-waafajinayaa.',
+            code: 'DATABASE_WRITE_FAILED',
+          }, 503);
+        }
+      });
+    return res;
+  };
+  next();
+});
+
 // URL normalization for serverless functions on Vercel
 app.use((req: Request, _res: Response, next: NextFunction) => {
   if (process.env.VERCEL) {
