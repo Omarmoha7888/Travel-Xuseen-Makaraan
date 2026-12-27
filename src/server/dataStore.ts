@@ -1170,7 +1170,6 @@ class DatabaseManager {
     );
     if (result.rowCount === 1) {
       this.revision = Number(result.rows[0].revision);
-      this.persistenceError = null;
       return;
     }
     const current = await this.pool.query('SELECT revision, data FROM balcad_crm_state WHERE id = 1');
