@@ -132,9 +132,6 @@ interface OtpSessionData {
   userId: string;
   username: string;
   email: string;
-  code: string;
-  codes?: string[];
-  codeHash: string;
   expiresAt: number;
 }
 
@@ -458,7 +455,6 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
     (user.profile?.email || '').trim() ||
     (user.role === 'super_admin' ? 'xuseen0250@gmail.com' : 'cumartaakuur7888@gmail.com');
 
-  const codeHash = crypto.createHash('sha256').update(otpCode).digest('hex');
   const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
 
   // Register in active OTPs
@@ -469,9 +465,6 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
     userId: user.id,
     username: user.username,
     email: targetEmail,
-    code: otpCode,
-    codes: validCodes,
-    codeHash,
     expiresAt,
   });
 
@@ -557,7 +550,6 @@ app.post('/api/auth/verify-otp', (req: Request, res: Response) => {
     });
   }
 
-  const submittedHash = crypto.createHash('sha256').update(submittedClean).digest('hex');
   const userActive = activeOtpsByUserId.get(otpData.userId);
   const activeCodes = (userActive && userActive.expiresAt > Date.now()) ? userActive.codes : [];
 
@@ -657,7 +649,6 @@ app.post('/api/auth/resend-otp', async (req: Request, res: Response) => {
     (user.profile?.email || '').trim() ||
     (user.role === 'super_admin' ? 'xuseen0250@gmail.com' : 'cumartaakuur7888@gmail.com');
 
-  const codeHash = crypto.createHash('sha256').update(newOtpCode).digest('hex');
   const expiresAt = Date.now() + 10 * 60 * 1000;
 
   // Keep previous active codes tolerant so user isn't rejected if previous email arrived late
@@ -670,9 +661,6 @@ app.post('/api/auth/resend-otp', async (req: Request, res: Response) => {
     userId: user.id,
     username: user.username,
     email: targetEmail,
-    code: newOtpCode,
-    codes: validCodes,
-    codeHash,
     expiresAt,
   });
 
