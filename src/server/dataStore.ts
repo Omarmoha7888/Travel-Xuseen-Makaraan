@@ -1181,7 +1181,13 @@ class DatabaseManager {
   }
 
   async flush(): Promise<void> {
-    await this.persistQueue;
+    try {
+      await this.persistQueue;
+    } catch (queueError) {
+      const error = this.persistenceError || (queueError instanceof Error ? queueError : new Error(String(queueError)));
+      this.persistenceError = null;
+      throw error;
+    }
     if (this.persistenceError) {
       const error = this.persistenceError;
       this.persistenceError = null;
